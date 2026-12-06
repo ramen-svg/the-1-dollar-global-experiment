@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10100f">
+  <meta name="referrer" content="no-referrer">
+  <title>Outreach operations — The $1 Global Experiment</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Outreach dashboard home">
+      <span class="brand-mark">$1</span>
+      <span><strong>The $1 Global Experiment</strong><small>Private outreach operations</small></span>
+    </a>
+    <div class="local-pill"><span aria-hidden="true"></span> Local only</div>
+  </header>
+
+  <main class="page">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">Research · consent · careful outreach</p>
+        <h1>Outreach dashboard</h1>
+        <p class="lede">A private workspace for evidence-backed prospect records and individually managed email drafts.</p>
+      </div>
+      <button class="button button-primary" id="addProspectButton" type="button">Add prospect</button>
+    </section>
+
+    <div class="notice" role="note">
+      <strong>Draft integration is not configured.</strong>
+      Draft creation is fail-closed until the Composio CLI action and output contract are verified. No message can be sent from this app.
+    </div>
+
+    <section class="metrics" aria-label="Outreach metrics" id="metrics" aria-live="polite">
+      <article class="metric"><span>Total researched</span><strong data-metric="total_prospects_researched">—</strong><small>Verified source and research date</small></article>
+      <article class="metric"><span>Eligible prospects</span><strong data-metric="eligible_prospects">—</strong><small>Verified channel, consent, no opt-out</small></article>
+      <article class="metric"><span>Drafts created</span><strong data-metric="drafts_created">—</strong><small>Tracked Gmail draft records</small></article>
+      <article class="metric"><span>Manually approved</span><strong data-metric="emails_manually_approved">—</strong><small>Explicit approval recorded</small></article>
+      <article class="metric"><span>Responses received</span><strong data-metric="responses_received">—</strong><small>Recorded response events</small></article>
+      <article class="metric"><span>Interested participants</span><strong data-metric="interested_participants">—</strong><small>Unique prospects with interest recorded</small></article>
+      <article class="metric"><span>Opt-outs</span><strong data-metric="opt_outs">—</strong><small>Suppression is permanent</small></article>
+      <article class="metric"><span>Confirmed contributions</span><strong data-metric="confirmed_contributions">—</strong><small>Evidence-backed activity records</small></article>
+    </section>
+
+    <section class="workspace">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Prospect database</p>
+          <h2>Records</h2>
+        </div>
+        <label class="search">
+          <span class="visually-hidden">Search prospects</span>
+          <input id="searchInput" type="search" placeholder="Search name or organization" autocomplete="off">
+        </label>
+      </div>
+      <p class="table-note">Records are private and stored in your Windows user AppData folder. The database is capped at 1,000 records. No sample records are included.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Prospect</th>
+              <th scope="col">Organization / country</th>
+              <th scope="col">Eligibility</th>
+              <th scope="col">Consent</th>
+              <th scope="col">Outreach status</th>
+              <th scope="col">Research</th>
+            </tr>
+          </thead>
+          <tbody id="prospectRows">
+            <tr><td class="empty" colspan="6">Loading private records…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="prospectDialog" class="dialog">
+    <form id="prospectForm" method="dialog">
+      <div class="dialog-header">
+        <div><p class="eyebrow">Prospect record</p><h2 id="prospectDialogTitle">Add prospect</h2></div>
+        <button class="icon-button" type="button" data-close="prospectDialog" aria-label="Close">×</button>
+      </div>
+      <div class="form-grid">
+        <label>Full name<input name="full_name" required maxlength="200" autocomplete="off"></label>
+        <label>Organization<input name="organization" maxlength="200" autocomplete="off"></label>
+        <label>Country<input name="country" maxlength="120" autocomplete="off"></label>
+        <label>Professional role<input name="professional_role" maxlength="200" autocomplete="off"></label>
+        <label>Public professional profile URL<input name="public_profile_url" type="url" maxlength="2048" placeholder="https://"></label>
+        <label>Official contact channel<input name="official_contact_channel" maxlength="500" autocomplete="off" placeholder="Published professional email or official contact page"></label>
+        <label>Source URL<input name="source_url" type="url" maxlength="2048" placeholder="https://"></label>
+        <label>Research date<input name="research_date" type="date"></label>
+        <label class="wide">Relevant published interests<textarea name="relevant_interests" rows="2" maxlength="2000"></textarea></label>
+        <label class="wide">Reason for outreach<textarea name="reason_for_outreach" rows="2" maxlength="2000"></textarea></label>
+        <label>Contact eligibility
+          <select name="contact_eligibility">
+            <option value="unknown">Unknown</option><option value="eligible">Eligible</option><option value="ineligible">Ineligible</option>
+          </select>
+        </label>
+        <label>Consent status
+          <select name="consent_status">
+            <option value="unknown">Unknown</option><option value="consented">Consented</option><option value="not_consented">Not consented</option><option value="withdrawn">Withdrawn</option>
+          </select>
+        </label>
+        <label class="wide">Notes<textarea name="notes" rows="2" maxlength="4000"></textarea></label>
+        <label class="check-row wide"><input name="verify_source" type="checkbox"> I reviewed the public source and confirmed the URL and research date support these notes.</label>
+        <label class="check-row wide"><input name="verify_contact_channel" type="checkbox"> I verified this is an official, publicly listed professional contact channel.</label>
+      </div>
+      <p class="form-hint">Only enter information you have verified from the cited public source. Contact eligibility and consent are separate checks; unknown is not eligible.</p>
+      <div class="dialog-actions">
+        <button class="button button-secondary" type="button" data-close="prospectDialog">Cancel</button>
+        <button class="button button-primary" type="submit">Save record</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="detailDialog" class="dialog detail-dialog">
+    <div class="dialog-header">
+      <div><p class="eyebrow">Private record</p><h2 id="detailName"></h2></div>
+      <button class="icon-button" type="button" data-close="detailDialog" aria-label="Close">×</button>
+    </div>
+    <div id="detailContent"></div>
+  </dialog>
+
+  <dialog id="activityDialog" class="dialog compact-dialog">
+    <form id="activityForm" method="dialog">
+      <div class="dialog-header">
+        <div><p class="eyebrow">Activity history</p><h2 id="activityTitle">Record activity</h2></div>
+        <button class="icon-button" type="button" data-close="activityDialog" aria-label="Close">×</button>
+      </div>
+      <label>Activity type
+        <select name="event_type">
+          <option value="response_received">Response received</option>
+          <option value="interested">Interested participant</option>
+          <option value="contribution_confirmed">Confirmed contribution</option>
+        </select>
+      </label>
+      <label>Evidence URL <input name="evidence_url" type="url" maxlength="2048" placeholder="Required for a confirmed contribution"></label>
+      <label>Private notes <textarea name="details" rows="3" maxlength="2000"></textarea></label>
+      <p class="form-hint">Activity is recorded only when explicitly entered. Confirmed contributions require an evidence URL; this app does not collect or process payments.</p>
+      <div class="dialog-actions">
+        <button class="button button-secondary" type="button" data-close="activityDialog">Cancel</button>
+        <button class="button button-primary" type="submit">Record activity</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="draftDialog" class="dialog draft-dialog">
+    <form id="draftForm" method="dialog">
+      <div class="dialog-header">
+        <div><p class="eyebrow">Individual email draft</p><h2>Review before creating</h2></div>
+        <button class="icon-button" type="button" data-close="draftDialog" aria-label="Close">×</button>
+      </div>
+      <p class="form-hint">Draft content is based only on the saved verified notes and remains editable. The current Composio adapter is disabled; submitting will fail closed and will not contact Gmail.</p>
+      <label>Subject<input name="subject" required maxlength="200"></label>
+      <label>English draft<textarea name="body" required rows="12" maxlength="10000"></textarea></label>
+      <div class="dialog-actions">
+        <button class="button button-secondary" type="button" data-close="draftDialog">Cancel</button>
+        <button class="button button-primary" type="submit">Try draft creation</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <footer class="footer">This local tool has no send action, bulk campaign, external research fetch, or public data endpoint.</footer>
+</body>
+</html>
