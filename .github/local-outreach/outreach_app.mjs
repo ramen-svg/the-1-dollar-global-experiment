@@ -355,7 +355,9 @@ function normalizeProspect(input, existing = null) {
       input.consent_evidence_url ?? existing?.consent_evidence_url ?? "",
       "consent_evidence_url",
     ),
-    outreach_status: input.outreach_status,
+    outreach_status: Object.hasOwn(input, "outreach_status")
+      ? input.outreach_status
+      : existing?.outreach_status ?? "not_contacted",
     notes: cleanText(input.notes, "notes", 4000),
   };
   if (!ELIGIBILITY.has(fields.contact_eligibility)) {

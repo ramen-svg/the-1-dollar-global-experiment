@@ -179,6 +179,43 @@ test("starts empty, derives metrics from SQLite, and serves the private UI", asy
   assert.equal(metrics.confirmed_contributions, 1);
 });
 
+test("creates a prospect without an outreach status as not contacted", async (t) => {
+  const session = await setup(t);
+  const record = { ...sampleRecord };
+  delete record.outreach_status;
+  const response = await call(session, "/api/prospects", {
+    method: "POST",
+    body: record,
+  });
+
+  assert.equal(response.status, 201);
+  assert.equal((await response.json()).prospect.outreach_status, "not_contacted");
+});
+
+test("preserves an existing outreach status when an update omits it", async (t) => {
+  const session = await setup(t);
+  const prospect = await createProspect(session, { outreach_status: "approved" });
+  const response = await call(session, `/api/prospects/${prospect.id}`, {
+    method: "PATCH",
+    body: { organization: "Updated Organization" },
+  });
+
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).prospect.outreach_status, "approved");
+});
+
+test("rejects explicitly invalid outreach statuses", async (t) => {
+  const session = await setup(t);
+  for (const outreach_status of ["invalid", "", null]) {
+    const response = await call(session, "/api/prospects", {
+      method: "POST",
+      body: { ...sampleRecord, outreach_status },
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, "invalid_outreach_status");
+  }
+});
+
 test("new duplicate email creation is blocked case-insensitively after opt-out", async (t) => {
   const session = await setup(t);
   const prospect = await createProspect(session, {
