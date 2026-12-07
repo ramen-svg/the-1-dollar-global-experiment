@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { mkdirSync, readFileSync } from "node:fs";
-import { dirname, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { homedir } from "node:os";
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
@@ -43,7 +43,8 @@ function assertOutsideRepository(dbPath) {
   const fromRoot = relative(REPOSITORY_ROOT, resolvedPath);
   if (
     fromRoot === "" ||
-    (fromRoot !== ".." &&
+    (!isAbsolute(fromRoot) &&
+      fromRoot !== ".." &&
       !fromRoot.startsWith(`..${sep}`))
   ) {
     throw new Error("The prospect database must be outside the repository.");

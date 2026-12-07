@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { request as httpRequest } from "node:http";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, parse, resolve } from "node:path";
 import { test } from "node:test";
 import { DatabaseSync } from "node:sqlite";
+import { fileURLToPath } from "node:url";
 import { createApp } from "./outreach_app.mjs";
+
+const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 const sampleRecord = {
   full_name: "Test Prospect",
@@ -65,6 +68,26 @@ async function createProspect(session, overrides = {}) {
   });
   assert.equal(response.status, 201);
   return (await response.json()).prospect;
+}
+
+function createAlternateDriveTempDirectory() {
+  if (process.platform !== "win32") return null;
+  const repositoryDrive = parse(REPOSITORY_ROOT).root.toLowerCase();
+  const driveRoots = Array.from({ length: 26 }, (_, index) =>
+    `${String.fromCharCode(65 + index)}:\\`,
+  ).filter((driveRoot) =>
+    driveRoot.toLowerCase() !== repositoryDrive && existsSync(driveRoot),
+  );
+  for (const driveRoot of driveRoots) {
+    try {
+      return mkdtempSync(join(driveRoot, "outreach-dashboard-cross-drive-"));
+    } catch (error) {
+      if (!["EACCES", "EPERM", "ENOENT", "ENODEV", "ENXIO"].includes(error.code)) {
+        throw error;
+      }
+    }
+  }
+  return null;
 }
 
 test("starts empty, derives metrics from SQLite, and serves the private UI", async (t) => {
@@ -628,5 +651,28 @@ test("rejects cross-origin writes, forged hosts, and database paths inside the r
     request.end();
   });
   assert.equal(forgedHost.statusCode, 403);
-  assert.throws(() => createApp({ dbPath: resolve("private-test.sqlite3") }), /outside the repository/);
+  assert.throws(() => createApp({ dbPath: REPOSITORY_ROOT }), /outside the repository/);
+  assert.throws(
+    () => createApp({
+      dbPath: resolve(REPOSITORY_ROOT, ".github", "local-outreach", "private-test.sqlite3"),
+    }),
+    /outside the repository/,
+  );
+});
+
+test("accepts a temporary SQLite database on another Windows drive when available", async (t) => {
+  const directory = createAlternateDriveTempDirectory();
+  if (!directory) {
+    t.skip("No alternate writable Windows drive is accessible.");
+    return;
+  }
+
+  let app;
+  try {
+    app = createApp({ dbPath: join(directory, "test.sqlite3") });
+    await app.ready;
+  } finally {
+    if (app) await app.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
