@@ -83,7 +83,7 @@ test("starts empty, derives metrics from SQLite, and serves the private UI", asy
   assert.deepEqual(initial, {
     total_prospects_researched: 0,
     eligible_prospects: 0,
-    drafts_created: 0,
+    drafts_tracked: 0,
     emails_manually_approved: 0,
     responses_received: 0,
     interested_participants: 0,
@@ -96,11 +96,40 @@ test("starts empty, derives metrics from SQLite, and serves the private UI", asy
   assert.equal(beforeConsent.total_prospects_researched, 1);
   assert.equal(beforeConsent.eligible_prospects, 0);
 
-  const consent = await call(session, `/api/prospects/${prospect.id}`, {
+  const missingEvidence = await call(session, `/api/prospects/${prospect.id}`, {
     method: "PATCH",
     body: { consent_status: "consented" },
   });
+  assert.equal(missingEvidence.status, 400);
+  assert.equal((await missingEvidence.json()).error, "consent_evidence_required");
+
+  const recordWithUnusedEvidence = await createProspect(session, {
+    consent_recorded_at: "2026-12-01",
+    consent_method: "Previously recorded opt-in",
+    verify_source: false,
+    verify_contact_channel: false,
+  });
+  const inferredConsent = await call(session, `/api/prospects/${recordWithUnusedEvidence.id}`, {
+    method: "PATCH",
+    body: { consent_status: "consented" },
+  });
+  assert.equal(inferredConsent.status, 400);
+  assert.equal((await inferredConsent.json()).error, "consent_evidence_required");
+
+  const consent = await call(session, `/api/prospects/${prospect.id}`, {
+    method: "PATCH",
+    body: {
+      consent_status: "consented",
+      consent_recorded_at: "2026-12-01",
+      consent_method: "Explicit email reply",
+      consent_evidence_url: "https://example.test/consent-evidence",
+    },
+  });
   assert.equal(consent.status, 200);
+  const consented = (await consent.json()).prospect;
+  assert.equal(consented.consent_recorded_at, "2026-12-01");
+  assert.equal(consented.consent_method, "Explicit email reply");
+  assert.equal(consented.consent_evidence_url, "https://example.test/consent-evidence");
   const afterConsent = await (await call(session, "/api/summary")).json();
   assert.equal(afterConsent.eligible_prospects, 1);
 
@@ -149,6 +178,149 @@ test("enforces the 1,000-record cap in both the API and SQLite", async (t) => {
   assert.equal(response.status, 409);
 });
 
+test("requires explicit consent method and date, and safely migrates legacy records", async (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "outreach-dashboard-legacy-"));
+  const dbPath = join(directory, "legacy.sqlite3");
+  const legacyDb = new DatabaseSync(dbPath);
+  legacyDb.exec(`
+    CREATE TABLE prospects (
+      id TEXT PRIMARY KEY,
+      full_name TEXT NOT NULL,
+      organization TEXT NOT NULL DEFAULT '',
+      country TEXT NOT NULL DEFAULT '',
+      professional_role TEXT NOT NULL DEFAULT '',
+      public_profile_url TEXT NOT NULL DEFAULT '',
+      official_contact_channel TEXT NOT NULL DEFAULT '',
+      source_url TEXT NOT NULL DEFAULT '',
+      research_date TEXT NOT NULL DEFAULT '',
+      relevant_interests TEXT NOT NULL DEFAULT '',
+      reason_for_outreach TEXT NOT NULL DEFAULT '',
+      contact_eligibility TEXT NOT NULL DEFAULT 'unknown',
+      consent_status TEXT NOT NULL DEFAULT 'unknown',
+      outreach_status TEXT NOT NULL DEFAULT 'not_contacted',
+      source_verified_at TEXT,
+      contact_channel_verified_at TEXT,
+      notes TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE activity (
+      id TEXT PRIMARY KEY,
+      prospect_id TEXT NOT NULL REFERENCES prospects(id),
+      event_type TEXT NOT NULL,
+      details TEXT NOT NULL DEFAULT '',
+      evidence_url TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE drafts (
+      id TEXT PRIMARY KEY,
+      prospect_id TEXT NOT NULL REFERENCES prospects(id),
+      gmail_draft_id TEXT NOT NULL UNIQUE,
+      created_at TEXT NOT NULL,
+      approved_at TEXT
+    );
+  `);
+  const legacyInsert = legacyDb.prepare(`
+    INSERT INTO prospects (id, full_name, consent_status, outreach_status, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+  const legacyConsentedId = "00000000-0000-4000-8000-000000000001";
+  const legacyOptedOutId = "00000000-0000-4000-8000-000000000002";
+  legacyInsert.run(legacyConsentedId, "Legacy Consented", "consented", "not_contacted", "2026-12-01", "2026-12-01");
+  legacyInsert.run(legacyOptedOutId, "Legacy Opted Out", "withdrawn", "opted_out", "2026-12-01", "2026-12-01");
+  legacyDb.close();
+
+  const app = createApp({ dbPath });
+  await app.ready;
+  let migratedDb;
+  let missingMethod;
+  t.after(async () => {
+    await app.close();
+    if (missingMethod) await missingMethod.close();
+    if (migratedDb) migratedDb.close();
+    rmSync(directory, { recursive: true, force: true });
+  });
+
+  const base = `http://127.0.0.1:${app.port}`;
+  const records = (await (await fetch(`${base}/api/prospects`)).json()).prospects;
+  const migratedConsent = records.find((record) => record.id === legacyConsentedId);
+  const optedOut = records.find((record) => record.id === legacyOptedOutId);
+  assert.equal(migratedConsent.consent_status, "unknown");
+  assert.equal(migratedConsent.consent_recorded_at, null);
+  assert.equal(migratedConsent.consent_method, null);
+  assert.equal(optedOut.outreach_status, "opted_out");
+
+  const detailsResponse = await fetch(`${base}/api/prospects/${legacyConsentedId}`);
+  assert.equal(detailsResponse.status, 200, await detailsResponse.clone().text());
+  const details = await detailsResponse.json();
+  assert.equal(
+    details.activity.filter((event) => event.event_type === "legacy_consent_unverified").length,
+    1,
+  );
+
+  migratedDb = new DatabaseSync(dbPath);
+  const columns = migratedDb.prepare("PRAGMA table_info(prospects)").all().map((column) => column.name);
+  assert.ok(columns.includes("consent_recorded_at"));
+  assert.ok(columns.includes("consent_method"));
+  assert.ok(columns.includes("consent_evidence_url"));
+  migratedDb.close();
+  migratedDb = null;
+
+  missingMethod = createApp({ dbPath: join(directory, "new.sqlite3") });
+  await missingMethod.ready;
+  const sessionResponse = await fetch(`http://127.0.0.1:${missingMethod.port}/api/session`);
+  const { csrfToken } = await sessionResponse.json();
+  const consentRecord = {
+    ...sampleRecord,
+    consent_status: "consented",
+    consent_recorded_at: "2026-12-01",
+    consent_method: "",
+  };
+  const missingMethodResponse = await fetch(`http://127.0.0.1:${missingMethod.port}/api/prospects`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRF-Token": csrfToken,
+      Origin: `http://127.0.0.1:${missingMethod.port}`,
+    },
+    body: JSON.stringify(consentRecord),
+  });
+  assert.equal(missingMethodResponse.status, 400);
+  assert.equal((await missingMethodResponse.json()).error, "consent_evidence_required");
+
+  consentRecord.consent_method = "Explicit signed form";
+  delete consentRecord.consent_recorded_at;
+  const missingDateResponse = await fetch(`http://127.0.0.1:${missingMethod.port}/api/prospects`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRF-Token": csrfToken,
+      Origin: `http://127.0.0.1:${missingMethod.port}`,
+    },
+    body: JSON.stringify(consentRecord),
+  });
+  assert.equal(missingDateResponse.status, 400);
+  assert.equal((await missingDateResponse.json()).error, "consent_evidence_required");
+
+  consentRecord.consent_recorded_at = "2026-12-01";
+  consentRecord.consent_evidence_url = "https://example.test/consent";
+  const validConsentResponse = await fetch(`http://127.0.0.1:${missingMethod.port}/api/prospects`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRF-Token": csrfToken,
+      Origin: `http://127.0.0.1:${missingMethod.port}`,
+    },
+    body: JSON.stringify(consentRecord),
+  });
+  assert.equal(validConsentResponse.status, 201);
+  const validConsent = (await validConsentResponse.json()).prospect;
+  assert.equal(validConsent.consent_status, "consented");
+  assert.equal(validConsent.consent_recorded_at, "2026-12-01");
+  assert.equal(validConsent.consent_method, "Explicit signed form");
+  assert.equal(validConsent.consent_evidence_url, "https://example.test/consent");
+});
+
 test("draft gates require evidence, verified channel, consent, and fail closed", async (t) => {
   const session = await setup(t);
   const subject = "A personally reviewed question";
@@ -163,6 +335,8 @@ test("draft gates require evidence, verified channel, consent, and fail closed",
 
   const incompleteEvidence = await createProspect(session, {
     consent_status: "consented",
+    consent_recorded_at: "2026-12-01",
+    consent_method: "Explicit email reply",
     verify_source: false,
     verify_contact_channel: false,
   });
@@ -210,18 +384,32 @@ test("draft gates require evidence, verified channel, consent, and fail closed",
     body: { subject, body },
   });
   assert.equal(unavailable.status, 503);
-  assert.equal((await (await call(session, "/api/summary")).json()).drafts_created, 0);
+  assert.equal((await (await call(session, "/api/summary")).json()).drafts_tracked, 0);
 });
 
 test("opt-out is permanent and blocks draft tracking, creation, and approval", async (t) => {
   const session = await setup(t);
-  const prospect = await createProspect(session, { consent_status: "consented" });
+  const prospect = await createProspect(session, {
+    consent_status: "consented",
+    consent_recorded_at: "2026-12-01",
+    consent_method: "Explicit email reply",
+  });
   const tracked = await call(session, `/api/prospects/${prospect.id}/drafts/track`, {
     method: "POST",
     body: { gmail_draft_id: "temporary-test-gmail-draft-id" },
   });
   assert.equal(tracked.status, 201);
   const draft = (await tracked.json()).draft;
+  const trackedMetrics = await (await call(session, "/api/summary")).json();
+  assert.equal(trackedMetrics.drafts_tracked, 1);
+
+  const approved = await call(session, `/api/drafts/${draft.id}/approve`, {
+    method: "POST",
+    body: {},
+  });
+  assert.equal(approved.status, 200);
+  const approvedMetrics = await (await call(session, "/api/summary")).json();
+  assert.equal(approvedMetrics.emails_manually_approved, 1);
 
   const optedOut = await call(session, `/api/prospects/${prospect.id}/opt-out`, {
     method: "POST",
@@ -253,8 +441,8 @@ test("opt-out is permanent and blocks draft tracking, creation, and approval", a
     method: "PATCH",
     body: { consent_status: "consented" },
   });
-  assert.equal(attemptedRestore.status, 200);
-  const restored = (await attemptedRestore.json()).prospect;
+  assert.equal(attemptedRestore.status, 400);
+  const restored = (await (await call(session, `/api/prospects/${prospect.id}`)).json()).prospect;
   assert.equal(restored.outreach_status, "opted_out");
   assert.equal(restored.consent_status, "withdrawn");
   assert.equal((await (await call(session, "/api/summary")).json()).opt_outs, 1);

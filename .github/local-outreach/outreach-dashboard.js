@@ -1,7 +1,7 @@
 const metricLabels = {
   total_prospects_researched: "Total researched",
   eligible_prospects: "Eligible prospects",
-  drafts_created: "Drafts created",
+  drafts_tracked: "Drafts tracked",
   emails_manually_approved: "Manually approved",
   responses_received: "Responses received",
   interested_participants: "Interested participants",
@@ -21,6 +21,9 @@ const fieldLabels = {
   reason_for_outreach: "Reason for outreach",
   contact_eligibility: "Contact eligibility",
   consent_status: "Consent status",
+  consent_recorded_at: "Consent recorded date",
+  consent_method: "Consent method",
+  consent_evidence_url: "Consent evidence",
   outreach_status: "Outreach status",
   notes: "Notes",
 };
@@ -79,6 +82,7 @@ function readableError(code) {
   const messages = {
     invalid_contact_eligibility: "Choose a valid contact-eligibility status.",
     invalid_consent_status: "Choose a valid consent status.",
+    consent_evidence_required: "To mark consent as given, enter how it was explicitly given and the date it was recorded.",
     invalid_outreach_status: "Choose a valid outreach status.",
     prospect_limit_reached: "The 1,000-record limit has been reached.",
     prospect_not_eligible_for_draft: "Drafts require verified source and official channel, eligible status, and explicit consent.",
@@ -197,6 +201,23 @@ function fillProspectForm(record = null) {
   }
   form.elements.namedItem("verify_source").checked = Boolean(record?.source_verified_at);
   form.elements.namedItem("verify_contact_channel").checked = Boolean(record?.contact_channel_verified_at);
+  form.dataset.lastConsentStatus = record?.consent_status || "unknown";
+  updateConsentRequirements();
+}
+
+function updateConsentRequirements() {
+  const form = $("#prospectForm");
+  const consentSelect = form.elements.namedItem("consent_status");
+  const consented = consentSelect.value === "consented";
+  if (consented && form.dataset.lastConsentStatus !== "consented") {
+    form.elements.namedItem("consent_recorded_at").value = "";
+    form.elements.namedItem("consent_method").value = "";
+    form.elements.namedItem("consent_evidence_url").value = "";
+  }
+  form.dataset.lastConsentStatus = consentSelect.value;
+  for (const name of ["consent_recorded_at", "consent_method"]) {
+    form.elements.namedItem(name).required = consented;
+  }
 }
 
 function formRecord(form) {
@@ -243,7 +264,7 @@ async function openDetails(id) {
 
   const grid = make("dl", "detail-grid");
   for (const [key, label] of Object.entries(fieldLabels)) {
-    const link = key === "public_profile_url" || key === "source_url";
+    const link = key === "public_profile_url" || key === "source_url" || key === "consent_evidence_url";
     addDetailField(grid, label, statusLabels[prospect[key]] || prospect[key], key === "notes" || key === "relevant_interests" || key === "reason_for_outreach", link);
   }
   addDetailField(grid, "Source verification", prospect.source_verified_at ? `Verified ${prospect.source_verified_at}` : "Not verified");
@@ -450,6 +471,7 @@ $("#addProspectButton").addEventListener("click", () => {
 });
 
 $("#searchInput").addEventListener("input", renderProspects);
+$("#prospectForm").elements.namedItem("consent_status").addEventListener("change", updateConsentRequirements);
 
 $("#prospectForm").addEventListener("submit", async (event) => {
   event.preventDefault();

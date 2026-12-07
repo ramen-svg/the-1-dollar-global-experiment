@@ -81,6 +81,9 @@ function openDatabase(dbPath) {
         CHECK (contact_eligibility IN ('unknown', 'eligible', 'ineligible')),
       consent_status TEXT NOT NULL DEFAULT 'unknown'
         CHECK (consent_status IN ('unknown', 'consented', 'not_consented', 'withdrawn')),
+      consent_recorded_at TEXT,
+      consent_method TEXT,
+      consent_evidence_url TEXT,
       outreach_status TEXT NOT NULL DEFAULT 'not_contacted'
         CHECK (outreach_status IN (
           'not_contacted', 'draft_created', 'approved', 'responded',
@@ -118,7 +121,57 @@ function openDatabase(dbPath) {
         SELECT RAISE(ABORT, 'prospect_limit_reached');
       END;
   `);
+  migrateConsentEvidence(db);
   return db;
+}
+
+function migrateConsentEvidence(db) {
+  const columns = new Set(
+    db.prepare("PRAGMA table_info(prospects)").all().map((column) => column.name),
+  );
+  const additions = [
+    ["consent_recorded_at", "TEXT"],
+    ["consent_method", "TEXT"],
+    ["consent_evidence_url", "TEXT"],
+  ];
+
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    for (const [name, type] of additions) {
+      if (!columns.has(name)) {
+        db.exec(`ALTER TABLE prospects ADD COLUMN ${name} ${type}`);
+      }
+    }
+
+    const unsubstantiatedConsents = db.prepare(`
+      SELECT id FROM prospects
+      WHERE consent_status = 'consented'
+        AND (
+          consent_recorded_at IS NULL OR trim(consent_recorded_at) = ''
+          OR consent_method IS NULL OR trim(consent_method) = ''
+        )
+    `).all();
+    const logMigration = db.prepare(`
+      INSERT INTO activity (id, prospect_id, event_type, details, created_at)
+      VALUES (?, ?, 'legacy_consent_unverified', 'Consent status set to unknown because the previous record had no method/date evidence.', ?)
+    `);
+    const updatedAt = now();
+    for (const { id } of unsubstantiatedConsents) {
+      logMigration.run(randomUUID(), id, updatedAt);
+    }
+    db.prepare(`
+      UPDATE prospects SET consent_status = 'unknown', updated_at = ?
+      WHERE consent_status = 'consented'
+        AND (
+          consent_recorded_at IS NULL OR trim(consent_recorded_at) = ''
+          OR consent_method IS NULL OR trim(consent_method) = ''
+        )
+    `).run(updatedAt);
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
 }
 
 function now() {
@@ -187,6 +240,19 @@ function normalizeProspect(input, existing = null) {
     reason_for_outreach: cleanText(input.reason_for_outreach, "reason_for_outreach", 2000),
     contact_eligibility: input.contact_eligibility,
     consent_status: input.consent_status,
+    consent_recorded_at: cleanDate(
+      input.consent_recorded_at ?? existing?.consent_recorded_at ?? "",
+      "consent_recorded_at",
+    ),
+    consent_method: cleanText(
+      input.consent_method ?? existing?.consent_method ?? "",
+      "consent_method",
+      200,
+    ),
+    consent_evidence_url: cleanUrl(
+      input.consent_evidence_url ?? existing?.consent_evidence_url ?? "",
+      "consent_evidence_url",
+    ),
     outreach_status: input.outreach_status,
     notes: cleanText(input.notes, "notes", 4000),
   };
@@ -198,6 +264,15 @@ function normalizeProspect(input, existing = null) {
   }
   if (!OUTREACH.has(fields.outreach_status)) {
     throw new HttpError(400, "invalid_outreach_status");
+  }
+  if (
+    fields.consent_status === "consented" &&
+    (
+      !fields.consent_recorded_at ||
+      !fields.consent_method
+    )
+  ) {
+    throw new HttpError(400, "consent_evidence_required");
   }
 
   const sourceVerified = input.verify_source === undefined
@@ -223,6 +298,9 @@ function normalizeProspect(input, existing = null) {
     fields.outreach_status = "opted_out";
     fields.contact_eligibility = "ineligible";
     fields.consent_status = "withdrawn";
+    fields.consent_recorded_at = existing.consent_recorded_at || null;
+    fields.consent_method = existing.consent_method || null;
+    fields.consent_evidence_url = existing.consent_evidence_url || null;
   }
 
   return {
@@ -257,6 +335,8 @@ function ensureDraftEligible(prospect) {
   if (
     prospect.contact_eligibility !== "eligible" ||
     prospect.consent_status !== "consented" ||
+    !prospect.consent_recorded_at ||
+    !prospect.consent_method ||
     !prospect.source_verified_at ||
     !prospect.contact_channel_verified_at ||
     !prospect.official_contact_channel
@@ -277,11 +357,13 @@ function summary(db) {
       (SELECT COUNT(*) FROM prospects
         WHERE contact_eligibility = 'eligible'
           AND consent_status = 'consented'
+          AND consent_recorded_at IS NOT NULL AND consent_recorded_at <> ''
+          AND consent_method IS NOT NULL AND consent_method <> ''
           AND outreach_status <> 'opted_out'
           AND source_verified_at IS NOT NULL
           AND contact_channel_verified_at IS NOT NULL
           AND official_contact_channel <> '') AS eligible_prospects,
-      (SELECT COUNT(*) FROM drafts) AS drafts_created,
+      (SELECT COUNT(*) FROM drafts) AS drafts_tracked,
       (SELECT COUNT(*) FROM drafts WHERE approved_at IS NOT NULL) AS emails_manually_approved,
       (SELECT COUNT(*) FROM activity WHERE event_type = 'response_received') AS responses_received,
       (SELECT COUNT(DISTINCT prospect_id) FROM activity WHERE event_type = 'interested') AS interested_participants,
@@ -427,17 +509,20 @@ export function createApp({
               id, full_name, organization, country, professional_role,
               public_profile_url, official_contact_channel, source_url, research_date,
               relevant_interests, reason_for_outreach, contact_eligibility, consent_status,
-              outreach_status, source_verified_at, contact_channel_verified_at,
-              notes, created_at, updated_at
+              consent_recorded_at, consent_method, consent_evidence_url, outreach_status,
+              source_verified_at, contact_channel_verified_at, notes, created_at, updated_at
             ) VALUES (
-              ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+              ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
             )
           `).run(
             id, record.full_name, record.organization, record.country,
             record.professional_role, record.public_profile_url,
             record.official_contact_channel, record.source_url, record.research_date,
             record.relevant_interests, record.reason_for_outreach,
-            record.contact_eligibility, record.consent_status, record.outreach_status,
+            record.contact_eligibility, record.consent_status,
+            record.consent_recorded_at || null, record.consent_method || null,
+            record.consent_evidence_url || null,
+            record.outreach_status,
             record.source_verified_at, record.contact_channel_verified_at,
             record.notes, timestamp, timestamp,
           );
@@ -576,11 +661,22 @@ export function createApp({
             "full_name", "organization", "country", "professional_role",
             "public_profile_url", "official_contact_channel", "source_url",
             "research_date", "relevant_interests", "reason_for_outreach",
-            "contact_eligibility", "consent_status", "notes",
+            "contact_eligibility", "consent_status", "consent_recorded_at",
+            "consent_method", "consent_evidence_url", "notes",
             "verify_source", "verify_contact_channel",
           ]);
           if (Object.keys(input).some((key) => !allowed.has(key))) {
             throw new HttpError(400, "unknown_field");
+          }
+          if (
+            input.consent_status === "consented" &&
+            existing.consent_status !== "consented" &&
+            (
+              !Object.hasOwn(input, "consent_recorded_at") ||
+              !Object.hasOwn(input, "consent_method")
+            )
+          ) {
+            throw new HttpError(400, "consent_evidence_required");
           }
           const merged = normalizeProspect({ ...existing, ...input }, existing);
           const timestamp = now();
@@ -589,7 +685,8 @@ export function createApp({
               full_name = ?, organization = ?, country = ?, professional_role = ?,
               public_profile_url = ?, official_contact_channel = ?, source_url = ?,
               research_date = ?, relevant_interests = ?, reason_for_outreach = ?,
-              contact_eligibility = ?, consent_status = ?, outreach_status = ?,
+              contact_eligibility = ?, consent_status = ?, consent_recorded_at = ?,
+              consent_method = ?, consent_evidence_url = ?, outreach_status = ?,
               source_verified_at = ?, contact_channel_verified_at = ?, notes = ?,
               updated_at = ?
             WHERE id = ?
@@ -598,7 +695,9 @@ export function createApp({
             merged.professional_role, merged.public_profile_url,
             merged.official_contact_channel, merged.source_url, merged.research_date,
             merged.relevant_interests, merged.reason_for_outreach,
-            merged.contact_eligibility, merged.consent_status, merged.outreach_status,
+            merged.contact_eligibility, merged.consent_status,
+            merged.consent_recorded_at || null, merged.consent_method || null,
+            merged.consent_evidence_url || null, merged.outreach_status,
             merged.source_verified_at, merged.contact_channel_verified_at,
             merged.notes, timestamp, id,
           );
@@ -642,6 +741,7 @@ export function createApp({
     },
     async close() {
       if (!server.listening) return;
+      server.closeAllConnections();
       await new Promise((resolveClose, rejectClose) => {
         server.close((error) => (error ? rejectClose(error) : resolveClose()));
       });

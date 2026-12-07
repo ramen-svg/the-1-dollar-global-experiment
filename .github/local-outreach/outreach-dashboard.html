@@ -36,7 +36,7 @@
     <section class="metrics" aria-label="Outreach metrics" id="metrics" aria-live="polite">
       <article class="metric"><span>Total researched</span><strong data-metric="total_prospects_researched">—</strong><small>Verified source and research date</small></article>
       <article class="metric"><span>Eligible prospects</span><strong data-metric="eligible_prospects">—</strong><small>Verified channel, consent, no opt-out</small></article>
-      <article class="metric"><span>Drafts created</span><strong data-metric="drafts_created">—</strong><small>Tracked Gmail draft records</small></article>
+      <article class="metric"><span>Drafts tracked</span><strong data-metric="drafts_tracked">—</strong><small>Newly created or existing Gmail draft records</small></article>
       <article class="metric"><span>Manually approved</span><strong data-metric="emails_manually_approved">—</strong><small>Explicit approval recorded</small></article>
       <article class="metric"><span>Responses received</span><strong data-metric="responses_received">—</strong><small>Recorded response events</small></article>
       <article class="metric"><span>Interested participants</span><strong data-metric="interested_participants">—</strong><small>Unique prospects with interest recorded</small></article>
@@ -103,6 +103,9 @@
             <option value="unknown">Unknown</option><option value="consented">Consented</option><option value="not_consented">Not consented</option><option value="withdrawn">Withdrawn</option>
           </select>
         </label>
+        <label>Consent recorded date<input name="consent_recorded_at" type="date"></label>
+        <label>Consent method<input name="consent_method" maxlength="200" placeholder="How consent was explicitly given"></label>
+        <label class="wide">Consent evidence URL (optional)<input name="consent_evidence_url" type="url" maxlength="2048" placeholder="https://"></label>
         <label class="wide">Notes<textarea name="notes" rows="2" maxlength="4000"></textarea></label>
         <label class="check-row wide"><input name="verify_source" type="checkbox"> I reviewed the public source and confirmed the URL and research date support these notes.</label>
         <label class="check-row wide"><input name="verify_contact_channel" type="checkbox"> I verified this is an official, publicly listed professional contact channel.</label>

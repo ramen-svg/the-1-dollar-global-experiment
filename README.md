@@ -21,8 +21,9 @@ Then open `http://127.0.0.1:8765/`. Stop the local server with `Ctrl+C`. The app
 
 - The SQLite database stores prospect records and an activity history, with a hard 1,000-record cap and no preloaded/sample records.
 - Research is entered from public sources by the operator. Marking a source or contact channel verified records a timestamp; the app does not fetch or invent sources, identities, interests, or contact details. Eligibility remains distinct from explicit consent.
+- Marking consent as given requires an explicit consent method and recorded date; a supporting evidence URL can also be saved. Existing databases are migrated automatically. Legacy consent statuses without method/date evidence are changed to unknown and an activity entry records that migration; opted-out status remains suppressed.
 - Email draft actions require eligible status, explicit consent, verified source and official email address, and no opt-out. A contact-page URL alone cannot be used as a Gmail recipient. Opt-outs are permanent in the dashboard and block draft tracking, creation, and approval.
-- The dashboard metrics are SQL counts over saved records/events. Contributions require an evidence URL. Tracking an existing Gmail draft requires the operator to enter its actual draft ID.
+- Dashboard metrics are SQL counts over saved records/events. “Drafts tracked” counts both app-created drafts and existing Gmail drafts manually tracked by the operator. Contributions require an evidence URL. Tracking an existing Gmail draft requires the operator to enter its actual draft ID.
 - The Composio draft adapter intentionally fails closed. Its CLI invocation and response contract have not been verified, so “Try draft creation” creates nothing. Integration requires verifying that contract and an explicitly authorized change. This app has no send action, bulk campaign, payment processing, or external research fetch.
 - No API keys or OAuth tokens are stored by this app. Do not put credentials in the repository or prospect notes.
 
