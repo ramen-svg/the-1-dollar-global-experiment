@@ -86,6 +86,7 @@ function readableError(code) {
     invalid_consent_status: "Choose a valid consent status.",
     consent_evidence_required: "To mark consent as given, enter how it was explicitly given and the date it was recorded.",
     email_opted_out: "This email address is permanently suppressed and cannot be added or assigned to another prospect.",
+    opted_out_contact_channel_immutable: "The contact channel on an opted-out prospect cannot be changed.",
     opt_out_email_required: "Record an opt-out only when the prospect's official contact channel is an email address.",
     invalid_outreach_status: "Choose a valid outreach status.",
     prospect_limit_reached: "The 1,000-record limit has been reached.",

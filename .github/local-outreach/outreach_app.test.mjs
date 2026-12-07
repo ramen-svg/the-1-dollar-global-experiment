@@ -559,6 +559,55 @@ test("opt-out is permanent and blocks draft tracking, creation, and approval", a
   assert.equal((await (await call(session, "/api/summary")).json()).opt_outs, 1);
 });
 
+test("opted-out contact channel cannot change and its suppression entry stays intact", async (t) => {
+  const session = await setup(t);
+  const prospect = await createProspect(session, {
+    official_contact_channel: "Original@Example.test",
+  });
+  const optOut = await call(session, `/api/prospects/${prospect.id}/opt-out`, {
+    method: "POST",
+    body: {},
+  });
+  assert.equal(optOut.status, 200);
+
+  const database = new DatabaseSync(session.dbPath);
+  try {
+    const before = database.prepare(`
+      SELECT normalized_email, created_at, source_prospect_id
+      FROM email_suppressions WHERE normalized_email = ?
+    `).get("original@example.test");
+    assert.ok(before);
+
+    const update = await call(session, `/api/prospects/${prospect.id}`, {
+      method: "PATCH",
+      body: { official_contact_channel: "new-address@example.test" },
+    });
+    assert.equal(update.status, 409);
+    assert.equal((await update.json()).error, "opted_out_contact_channel_immutable");
+
+    const current = (await (await call(session, `/api/prospects/${prospect.id}`)).json()).prospect;
+    assert.equal(current.official_contact_channel, "Original@Example.test");
+    assert.equal(current.outreach_status, "opted_out");
+    assert.equal(current.contact_eligibility, "ineligible");
+    assert.equal(current.consent_status, "withdrawn");
+
+    const after = database.prepare(`
+      SELECT normalized_email, created_at, source_prospect_id
+      FROM email_suppressions WHERE normalized_email = ?
+    `).get("original@example.test");
+    assert.deepEqual(after, before);
+    assert.equal(
+      database.prepare(`
+        SELECT COUNT(*) AS count FROM email_suppressions
+        WHERE normalized_email = 'new-address@example.test'
+      `).get().count,
+      0,
+    );
+  } finally {
+    database.close();
+  }
+});
+
 test("rejects cross-origin writes, forged hosts, and database paths inside the repository", async (t) => {
   const session = await setup(t);
   const crossOrigin = await call(session, "/api/prospects", {

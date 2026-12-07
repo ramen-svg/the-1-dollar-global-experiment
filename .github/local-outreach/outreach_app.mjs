@@ -819,6 +819,16 @@ export function createApp({
             const merged = normalizeProspect({ ...existing, ...input }, existing);
             const previousEmail = normalizeEmailAddress(existing.official_contact_channel);
             const nextEmail = normalizeEmailAddress(merged.official_contact_channel);
+            const contactChannelChanged = previousEmail || nextEmail
+              ? previousEmail !== nextEmail
+              : merged.official_contact_channel !== existing.official_contact_channel;
+            if (
+              existing.outreach_status === "opted_out" &&
+              Object.hasOwn(input, "official_contact_channel") &&
+              contactChannelChanged
+            ) {
+              throw new HttpError(409, "opted_out_contact_channel_immutable");
+            }
             if (nextEmail && nextEmail !== previousEmail) {
               assertEmailNotSuppressed(db, nextEmail);
             }
