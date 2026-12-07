@@ -110,6 +110,11 @@ function openDatabase(dbPath) {
       created_at TEXT NOT NULL,
       approved_at TEXT
     );
+    CREATE TABLE IF NOT EXISTS email_suppressions (
+      normalized_email TEXT PRIMARY KEY,
+      created_at TEXT NOT NULL,
+      source_prospect_id TEXT REFERENCES prospects(id)
+    );
     CREATE INDEX IF NOT EXISTS activity_prospect_created
       ON activity(prospect_id, created_at);
     CREATE INDEX IF NOT EXISTS drafts_prospect_created
@@ -122,6 +127,7 @@ function openDatabase(dbPath) {
       END;
   `);
   migrateConsentEvidence(db);
+  migrateEmailSuppressions(db);
   return db;
 }
 
@@ -172,6 +178,101 @@ function migrateConsentEvidence(db) {
     db.exec("ROLLBACK");
     throw error;
   }
+}
+
+function normalizeEmailAddress(value) {
+  if (typeof value !== "string") return null;
+  const normalized = value.trim().toLowerCase();
+  return isEmailRecipient(normalized) ? normalized : null;
+}
+
+function assertEmailNotSuppressed(db, email) {
+  const normalizedEmail = normalizeEmailAddress(email);
+  if (
+    normalizedEmail &&
+    db.prepare("SELECT 1 FROM email_suppressions WHERE normalized_email = ?")
+      .get(normalizedEmail)
+  ) {
+    throw new HttpError(409, "email_opted_out");
+  }
+}
+
+function withImmediateTransaction(db, operation) {
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const result = operation();
+    db.exec("COMMIT");
+    return result;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+function ensureOptOutActivity(db, prospectId, eventType, details) {
+  const existing = db.prepare(`
+    SELECT 1 FROM activity
+    WHERE prospect_id = ?
+      AND event_type IN ('opt_out_recorded', 'opt_out_migrated')
+    LIMIT 1
+  `).get(prospectId);
+  if (!existing) addActivity(db, prospectId, eventType, details);
+}
+
+function migrateEmailSuppressions(db) {
+  withImmediateTransaction(db, () => {
+    const legacyOptOuts = db.prepare(`
+      SELECT id, official_contact_channel FROM prospects
+      WHERE outreach_status = 'opted_out'
+    `).all();
+    const insertSuppression = db.prepare(`
+      INSERT OR IGNORE INTO email_suppressions
+        (normalized_email, created_at, source_prospect_id)
+      VALUES (?, ?, ?)
+    `);
+    for (const record of legacyOptOuts) {
+      const email = normalizeEmailAddress(record.official_contact_channel);
+      if (email) insertSuppression.run(email, now(), record.id);
+    }
+
+    const suppressedEmails = new Set(
+      db.prepare("SELECT normalized_email FROM email_suppressions")
+        .all()
+        .map((row) => row.normalized_email),
+    );
+    if (suppressedEmails.size === 0) return;
+
+    const records = db.prepare(`
+      SELECT id, official_contact_channel, outreach_status,
+             contact_eligibility, consent_status
+      FROM prospects
+    `).all();
+    const updateSuppressed = db.prepare(`
+      UPDATE prospects
+      SET outreach_status = 'opted_out',
+          contact_eligibility = 'ineligible',
+          consent_status = 'withdrawn',
+          updated_at = ?
+      WHERE id = ?
+    `);
+    for (const record of records) {
+      const email = normalizeEmailAddress(record.official_contact_channel);
+      if (!email || !suppressedEmails.has(email)) continue;
+      const needsUpdate =
+        record.outreach_status !== "opted_out" ||
+        record.contact_eligibility !== "ineligible" ||
+        record.consent_status !== "withdrawn";
+      if (needsUpdate) {
+        updateSuppressed.run(now(), record.id);
+      }
+      ensureOptOutActivity(
+        db,
+        record.id,
+        "opt_out_migrated",
+        "Suppressed from a durable opted-out email address during startup migration.",
+      );
+    }
+  });
 }
 
 function now() {
@@ -499,54 +600,89 @@ export function createApp({
 
         if (method === "POST" && url.pathname === "/api/prospects") {
           const input = await readJson(request);
-          const count = Number(db.prepare("SELECT COUNT(*) AS count FROM prospects").get().count);
-          if (count >= MAX_PROSPECTS) throw new HttpError(409, "prospect_limit_reached");
           const record = normalizeProspect(input);
-          const id = randomUUID();
-          const timestamp = now();
-          db.prepare(`
-            INSERT INTO prospects (
-              id, full_name, organization, country, professional_role,
-              public_profile_url, official_contact_channel, source_url, research_date,
-              relevant_interests, reason_for_outreach, contact_eligibility, consent_status,
-              consent_recorded_at, consent_method, consent_evidence_url, outreach_status,
-              source_verified_at, contact_channel_verified_at, notes, created_at, updated_at
-            ) VALUES (
-              ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-            )
-          `).run(
-            id, record.full_name, record.organization, record.country,
-            record.professional_role, record.public_profile_url,
-            record.official_contact_channel, record.source_url, record.research_date,
-            record.relevant_interests, record.reason_for_outreach,
-            record.contact_eligibility, record.consent_status,
-            record.consent_recorded_at || null, record.consent_method || null,
-            record.consent_evidence_url || null,
-            record.outreach_status,
-            record.source_verified_at, record.contact_channel_verified_at,
-            record.notes, timestamp, timestamp,
-          );
-          addActivity(db, id, "prospect_created");
-          if (record.source_verified_at) addActivity(db, id, "source_verified");
-          if (record.contact_channel_verified_at) addActivity(db, id, "contact_channel_verified");
-          sendJson(response, 201, { prospect: findProspect(db, id) });
+          const created = withImmediateTransaction(db, () => {
+            assertEmailNotSuppressed(db, record.official_contact_channel);
+            const count = Number(db.prepare("SELECT COUNT(*) AS count FROM prospects").get().count);
+            if (count >= MAX_PROSPECTS) throw new HttpError(409, "prospect_limit_reached");
+            const id = randomUUID();
+            const timestamp = now();
+            db.prepare(`
+              INSERT INTO prospects (
+                id, full_name, organization, country, professional_role,
+                public_profile_url, official_contact_channel, source_url, research_date,
+                relevant_interests, reason_for_outreach, contact_eligibility, consent_status,
+                consent_recorded_at, consent_method, consent_evidence_url, outreach_status,
+                source_verified_at, contact_channel_verified_at, notes, created_at, updated_at
+              ) VALUES (
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+              )
+            `).run(
+              id, record.full_name, record.organization, record.country,
+              record.professional_role, record.public_profile_url,
+              record.official_contact_channel, record.source_url, record.research_date,
+              record.relevant_interests, record.reason_for_outreach,
+              record.contact_eligibility, record.consent_status,
+              record.consent_recorded_at || null, record.consent_method || null,
+              record.consent_evidence_url || null,
+              record.outreach_status,
+              record.source_verified_at, record.contact_channel_verified_at,
+              record.notes, timestamp, timestamp,
+            );
+            addActivity(db, id, "prospect_created");
+            if (record.source_verified_at) addActivity(db, id, "source_verified");
+            if (record.contact_channel_verified_at) addActivity(db, id, "contact_channel_verified");
+            return findProspect(db, id);
+          });
+          sendJson(response, 201, { prospect: created });
           return;
         }
 
         const optOutMatch = url.pathname.match(/^\/api\/prospects\/([0-9a-f-]+)\/opt-out$/i);
         if (method === "POST" && optOutMatch) {
           const id = optOutMatch[1];
-          const prospect = findProspect(db, id);
-          if (prospect.outreach_status !== "opted_out") {
+          const updated = withImmediateTransaction(db, () => {
+            const prospect = findProspect(db, id);
+            const normalizedEmail = normalizeEmailAddress(prospect.official_contact_channel);
+            if (!normalizedEmail) throw new HttpError(400, "opt_out_email_required");
             db.prepare(`
+              INSERT OR IGNORE INTO email_suppressions
+                (normalized_email, created_at, source_prospect_id)
+              VALUES (?, ?, ?)
+            `).run(normalizedEmail, now(), id);
+            const matchingRecords = db.prepare(`
+              SELECT id, official_contact_channel, outreach_status,
+                     contact_eligibility, consent_status
+              FROM prospects
+            `).all().filter((record) =>
+              normalizeEmailAddress(record.official_contact_channel) === normalizedEmail
+            );
+            const updateSuppressed = db.prepare(`
               UPDATE prospects
-              SET outreach_status = 'opted_out', contact_eligibility = 'ineligible',
-                  consent_status = 'withdrawn', updated_at = ?
+              SET outreach_status = 'opted_out',
+                  contact_eligibility = 'ineligible',
+                  consent_status = 'withdrawn',
+                  updated_at = ?
               WHERE id = ?
-            `).run(now(), id);
-            addActivity(db, id, "opt_out_recorded");
-          }
-          sendJson(response, 200, { prospect: findProspect(db, id) });
+            `);
+            for (const record of matchingRecords) {
+              const needsUpdate =
+                record.outreach_status !== "opted_out" ||
+                record.contact_eligibility !== "ineligible" ||
+                record.consent_status !== "withdrawn";
+              if (needsUpdate) {
+                updateSuppressed.run(now(), record.id);
+              }
+              ensureOptOutActivity(
+                db,
+                record.id,
+                "opt_out_recorded",
+                "Opt-out applied to all records matching this email address.",
+              );
+            }
+            return findProspect(db, id);
+          });
+          sendJson(response, 200, { prospect: updated });
           return;
         }
 
@@ -655,7 +791,7 @@ export function createApp({
         const prospectMatch = url.pathname.match(/^\/api\/prospects\/([0-9a-f-]+)$/i);
         if (method === "PATCH" && prospectMatch) {
           const id = prospectMatch[1];
-          const existing = findProspect(db, id);
+          findProspect(db, id);
           const input = await readJson(request);
           const allowed = new Set([
             "full_name", "organization", "country", "professional_role",
@@ -668,46 +804,55 @@ export function createApp({
           if (Object.keys(input).some((key) => !allowed.has(key))) {
             throw new HttpError(400, "unknown_field");
           }
-          if (
-            input.consent_status === "consented" &&
-            existing.consent_status !== "consented" &&
-            (
-              !Object.hasOwn(input, "consent_recorded_at") ||
-              !Object.hasOwn(input, "consent_method")
-            )
-          ) {
-            throw new HttpError(400, "consent_evidence_required");
-          }
-          const merged = normalizeProspect({ ...existing, ...input }, existing);
-          const timestamp = now();
-          db.prepare(`
-            UPDATE prospects SET
-              full_name = ?, organization = ?, country = ?, professional_role = ?,
-              public_profile_url = ?, official_contact_channel = ?, source_url = ?,
-              research_date = ?, relevant_interests = ?, reason_for_outreach = ?,
-              contact_eligibility = ?, consent_status = ?, consent_recorded_at = ?,
-              consent_method = ?, consent_evidence_url = ?, outreach_status = ?,
-              source_verified_at = ?, contact_channel_verified_at = ?, notes = ?,
-              updated_at = ?
-            WHERE id = ?
-          `).run(
-            merged.full_name, merged.organization, merged.country,
-            merged.professional_role, merged.public_profile_url,
-            merged.official_contact_channel, merged.source_url, merged.research_date,
-            merged.relevant_interests, merged.reason_for_outreach,
-            merged.contact_eligibility, merged.consent_status,
-            merged.consent_recorded_at || null, merged.consent_method || null,
-            merged.consent_evidence_url || null, merged.outreach_status,
-            merged.source_verified_at, merged.contact_channel_verified_at,
-            merged.notes, timestamp, id,
-          );
-          const changedStatuses = ["contact_eligibility", "consent_status"]
-            .filter((field) => existing[field] !== merged[field])
-            .map((field) => `${field}: ${existing[field]} -> ${merged[field]}`);
-          addActivity(db, id, "prospect_updated", changedStatuses.join("; "));
-          if (merged.source_verified_at) addActivity(db, id, "source_verified");
-          if (merged.contact_channel_verified_at) addActivity(db, id, "contact_channel_verified");
-          sendJson(response, 200, { prospect: findProspect(db, id) });
+          const updated = withImmediateTransaction(db, () => {
+            const existing = findProspect(db, id);
+            if (
+              input.consent_status === "consented" &&
+              existing.consent_status !== "consented" &&
+              (
+                !Object.hasOwn(input, "consent_recorded_at") ||
+                !Object.hasOwn(input, "consent_method")
+              )
+            ) {
+              throw new HttpError(400, "consent_evidence_required");
+            }
+            const merged = normalizeProspect({ ...existing, ...input }, existing);
+            const previousEmail = normalizeEmailAddress(existing.official_contact_channel);
+            const nextEmail = normalizeEmailAddress(merged.official_contact_channel);
+            if (nextEmail && nextEmail !== previousEmail) {
+              assertEmailNotSuppressed(db, nextEmail);
+            }
+            const timestamp = now();
+            db.prepare(`
+              UPDATE prospects SET
+                full_name = ?, organization = ?, country = ?, professional_role = ?,
+                public_profile_url = ?, official_contact_channel = ?, source_url = ?,
+                research_date = ?, relevant_interests = ?, reason_for_outreach = ?,
+                contact_eligibility = ?, consent_status = ?, consent_recorded_at = ?,
+                consent_method = ?, consent_evidence_url = ?, outreach_status = ?,
+                source_verified_at = ?, contact_channel_verified_at = ?, notes = ?,
+                updated_at = ?
+              WHERE id = ?
+            `).run(
+              merged.full_name, merged.organization, merged.country,
+              merged.professional_role, merged.public_profile_url,
+              merged.official_contact_channel, merged.source_url, merged.research_date,
+              merged.relevant_interests, merged.reason_for_outreach,
+              merged.contact_eligibility, merged.consent_status,
+              merged.consent_recorded_at || null, merged.consent_method || null,
+              merged.consent_evidence_url || null, merged.outreach_status,
+              merged.source_verified_at, merged.contact_channel_verified_at,
+              merged.notes, timestamp, id,
+            );
+            const changedStatuses = ["contact_eligibility", "consent_status"]
+              .filter((field) => existing[field] !== merged[field])
+              .map((field) => `${field}: ${existing[field]} -> ${merged[field]}`);
+            addActivity(db, id, "prospect_updated", changedStatuses.join("; "));
+            if (merged.source_verified_at) addActivity(db, id, "source_verified");
+            if (merged.contact_channel_verified_at) addActivity(db, id, "contact_channel_verified");
+            return findProspect(db, id);
+          });
+          sendJson(response, 200, { prospect: updated });
           return;
         }
 

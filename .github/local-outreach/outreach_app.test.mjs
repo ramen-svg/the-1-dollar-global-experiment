@@ -156,6 +156,81 @@ test("starts empty, derives metrics from SQLite, and serves the private UI", asy
   assert.equal(metrics.confirmed_contributions, 1);
 });
 
+test("new duplicate email creation is blocked case-insensitively after opt-out", async (t) => {
+  const session = await setup(t);
+  const prospect = await createProspect(session, {
+  official_contact_channel: "Person@Example.test",
+  });
+  const optOut = await call(session, `/api/prospects/${prospect.id}/opt-out`, {
+  method: "POST",
+  body: {},
+  });
+  assert.equal(optOut.status, 200);
+
+  const duplicate = await call(session, "/api/prospects", {
+  method: "POST",
+  body: {
+    ...sampleRecord,
+    full_name: "Duplicate Person",
+    official_contact_channel: "  person@example.TEST ",
+  },
+  });
+  assert.equal(duplicate.status, 409);
+  assert.equal((await duplicate.json()).error, "email_opted_out");
+  assert.equal((await (await call(session, "/api/prospects")).json()).prospects.length, 1);
+});
+
+test("email updates to a suppressed address are blocked", async (t) => {
+  const session = await setup(t);
+  const optedOut = await createProspect(session, {
+  official_contact_channel: "suppressed@example.test",
+  });
+  const other = await createProspect(session, {
+  full_name: "Other Prospect",
+  official_contact_channel: "other@example.test",
+  });
+  const optOutResponse = await call(session, `/api/prospects/${optedOut.id}/opt-out`, {
+  method: "POST",
+  body: {},
+  });
+  assert.equal(optOutResponse.status, 200);
+
+  const update = await call(session, `/api/prospects/${other.id}`, {
+  method: "PATCH",
+  body: { official_contact_channel: "SUPPRESSED@example.test" },
+  });
+  assert.equal(update.status, 409);
+  assert.equal((await update.json()).error, "email_opted_out");
+  const unchanged = (await (await call(session, `/api/prospects/${other.id}`)).json()).prospect;
+  assert.equal(unchanged.official_contact_channel, "other@example.test");
+});
+
+test("opt-out suppresses every existing duplicate and records activity", async (t) => {
+  const session = await setup(t);
+  const first = await createProspect(session, {
+  official_contact_channel: "duplicate@example.test",
+  });
+  const second = await createProspect(session, {
+  full_name: "Duplicate Record",
+  official_contact_channel: " DUPLICATE@EXAMPLE.TEST ",
+  });
+
+  const response = await call(session, `/api/prospects/${first.id}/opt-out`, {
+  method: "POST",
+  body: {},
+  });
+  assert.equal(response.status, 200);
+  const records = (await (await call(session, "/api/prospects")).json()).prospects;
+  for (const id of [first.id, second.id]) {
+  const record = records.find((item) => item.id === id);
+  assert.equal(record.outreach_status, "opted_out");
+  assert.equal(record.contact_eligibility, "ineligible");
+  assert.equal(record.consent_status, "withdrawn");
+  }
+  const secondDetails = (await (await call(session, `/api/prospects/${second.id}`)).json());
+  assert.ok(secondDetails.activity.some((event) => event.event_type === "opt_out_recorded"));
+});
+
 test("enforces the 1,000-record cap in both the API and SQLite", async (t) => {
   const session = await setup(t);
   const database = new DatabaseSync(session.dbPath);
@@ -221,13 +296,29 @@ test("requires explicit consent method and date, and safely migrates legacy reco
     );
   `);
   const legacyInsert = legacyDb.prepare(`
-    INSERT INTO prospects (id, full_name, consent_status, outreach_status, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO prospects (
+      id, full_name, official_contact_channel, contact_eligibility,
+      consent_status, outreach_status, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `);
   const legacyConsentedId = "00000000-0000-4000-8000-000000000001";
   const legacyOptedOutId = "00000000-0000-4000-8000-000000000002";
-  legacyInsert.run(legacyConsentedId, "Legacy Consented", "consented", "not_contacted", "2026-12-01", "2026-12-01");
-  legacyInsert.run(legacyOptedOutId, "Legacy Opted Out", "withdrawn", "opted_out", "2026-12-01", "2026-12-01");
+  const legacyDuplicateId = "00000000-0000-4000-8000-000000000003";
+  legacyInsert.run(legacyConsentedId, "Legacy Consented", "", "unknown", "consented", "not_contacted", "2026-12-01", "2026-12-01");
+  legacyInsert.run(legacyOptedOutId, "Legacy Opted Out", "Migrated@example.test", "ineligible", "withdrawn", "opted_out", "2026-12-01", "2026-12-01");
+  legacyInsert.run(legacyDuplicateId, "Legacy Duplicate", " migrated@EXAMPLE.test ", "eligible", "consented", "interested", "2026-12-01", "2026-12-01");
+  legacyDb.prepare(`
+    INSERT INTO activity (id, prospect_id, event_type, details, created_at)
+    VALUES (?, ?, ?, ?, ?)
+  `).run("legacy-history-1", legacyOptedOutId, "opt_out_recorded", "Original opt-out event.", "2026-12-01T00:00:00.000Z");
+  legacyDb.prepare(`
+    INSERT INTO activity (id, prospect_id, event_type, details, created_at)
+    VALUES (?, ?, ?, ?, ?)
+  `).run("legacy-history-2", legacyDuplicateId, "interested", "Existing activity to preserve.", "2026-12-01T00:00:00.000Z");
+  legacyDb.prepare(`
+    INSERT INTO drafts (id, prospect_id, gmail_draft_id, created_at)
+    VALUES (?, ?, ?, ?)
+  `).run("legacy-draft-1", legacyDuplicateId, "legacy-gmail-draft-id", "2026-12-01T00:00:00.000Z");
   legacyDb.close();
 
   const app = createApp({ dbPath });
@@ -245,10 +336,14 @@ test("requires explicit consent method and date, and safely migrates legacy reco
   const records = (await (await fetch(`${base}/api/prospects`)).json()).prospects;
   const migratedConsent = records.find((record) => record.id === legacyConsentedId);
   const optedOut = records.find((record) => record.id === legacyOptedOutId);
+  const duplicate = records.find((record) => record.id === legacyDuplicateId);
   assert.equal(migratedConsent.consent_status, "unknown");
   assert.equal(migratedConsent.consent_recorded_at, null);
   assert.equal(migratedConsent.consent_method, null);
   assert.equal(optedOut.outreach_status, "opted_out");
+  assert.equal(duplicate.outreach_status, "opted_out");
+  assert.equal(duplicate.contact_eligibility, "ineligible");
+  assert.equal(duplicate.consent_status, "withdrawn");
 
   const detailsResponse = await fetch(`${base}/api/prospects/${legacyConsentedId}`);
   assert.equal(detailsResponse.status, 200, await detailsResponse.clone().text());
@@ -258,11 +353,21 @@ test("requires explicit consent method and date, and safely migrates legacy reco
     1,
   );
 
+  const duplicateDetails = await (await fetch(`${base}/api/prospects/${legacyDuplicateId}`)).json();
+  assert.ok(duplicateDetails.activity.some((event) => event.event_type === "interested"));
+  assert.ok(duplicateDetails.activity.some((event) => event.event_type === "opt_out_migrated"));
+  assert.equal(duplicateDetails.drafts.length, 1);
+  assert.equal(duplicateDetails.drafts[0].gmail_draft_id, "legacy-gmail-draft-id");
+
   migratedDb = new DatabaseSync(dbPath);
   const columns = migratedDb.prepare("PRAGMA table_info(prospects)").all().map((column) => column.name);
   assert.ok(columns.includes("consent_recorded_at"));
   assert.ok(columns.includes("consent_method"));
   assert.ok(columns.includes("consent_evidence_url"));
+  assert.equal(
+    migratedDb.prepare("SELECT normalized_email FROM email_suppressions").get().normalized_email,
+    "migrated@example.test",
+  );
   migratedDb.close();
   migratedDb = null;
 
@@ -439,12 +544,18 @@ test("opt-out is permanent and blocks draft tracking, creation, and approval", a
 
   const attemptedRestore = await call(session, `/api/prospects/${prospect.id}`, {
     method: "PATCH",
-    body: { consent_status: "consented" },
+    body: {
+      consent_status: "consented",
+      consent_recorded_at: "2026-12-02",
+      consent_method: "Explicit renewed reply",
+    },
   });
-  assert.equal(attemptedRestore.status, 400);
+  assert.equal(attemptedRestore.status, 200);
   const restored = (await (await call(session, `/api/prospects/${prospect.id}`)).json()).prospect;
   assert.equal(restored.outreach_status, "opted_out");
   assert.equal(restored.consent_status, "withdrawn");
+  assert.equal(restored.consent_recorded_at, "2026-12-01");
+  assert.equal(restored.consent_method, "Explicit email reply");
   assert.equal((await (await call(session, "/api/summary")).json()).opt_outs, 1);
 });
 
