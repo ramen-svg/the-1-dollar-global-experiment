@@ -148,12 +148,30 @@ function renderProspects() {
       .toLocaleLowerCase()
       .includes(query),
   );
+  $("#recordCount").textContent = query
+    ? `${visible.length} of ${prospects.length} records`
+    : `${prospects.length} ${prospects.length === 1 ? "record" : "records"}`;
   tbody.replaceChildren();
   if (visible.length === 0) {
     const row = make("tr");
+    row.className = "empty-row";
     const cell = make("td", "empty");
     cell.colSpan = 6;
-    cell.textContent = prospects.length ? "No records match this search." : "No prospect records yet. Add only researched, source-backed information.";
+    if (prospects.length) {
+      cell.textContent = "No records match this search.";
+    } else {
+      const emptyState = make("div", "empty-state");
+      const index = make("span", "empty-state-index");
+      index.textContent = "01";
+      const copy = make("div");
+      const title = make("strong");
+      title.textContent = "No prospect records yet";
+      const description = make("p");
+      description.textContent = "When research is verified, use Add prospect above to begin. No sample records are included.";
+      copy.append(title, description);
+      emptyState.append(index, copy);
+      cell.append(emptyState);
+    }
     row.append(cell);
     tbody.append(row);
     return;
@@ -475,6 +493,20 @@ $("#addProspectButton").addEventListener("click", () => {
   $("#prospectDialog").showModal();
 });
 
+function updateActiveNavigation() {
+  const activeHash = window.location.hash || "#overview";
+  for (const link of document.querySelectorAll(".primary-nav a[href^='#']")) {
+    const active = link.hash === activeHash;
+    link.classList.toggle("is-active", active);
+    if (active) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+
+document.querySelector(".primary-nav").addEventListener("click", updateActiveNavigation);
+window.addEventListener("hashchange", updateActiveNavigation);
+updateActiveNavigation();
+
 $("#searchInput").addEventListener("input", renderProspects);
 $("#prospectForm").elements.namedItem("consent_status").addEventListener("change", updateConsentRequirements);
 
@@ -541,11 +573,13 @@ async function start() {
     showToast("Unable to load private records from the local dashboard.", true);
     $("#prospectRows").replaceChildren();
     const row = make("tr");
+    row.className = "empty-row";
     const cell = make("td", "empty");
     cell.colSpan = 6;
     cell.textContent = "Local dashboard unavailable.";
     row.append(cell);
     $("#prospectRows").append(row);
+    $("#recordCount").textContent = "Unavailable";
   }
 }
 
