@@ -1,0 +1,8 @@
+{
+  "name": "the1-global-experiment",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test ./.github/local-outreach/outreach_app.test.mjs ./functions/tests/participation.test.mjs"
+  }
+}

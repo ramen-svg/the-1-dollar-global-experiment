@@ -112,10 +112,63 @@
     details { padding: 20px 21px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.02); }
     summary { cursor: pointer; font-size: 13px; font-weight: 700; }
     details p { margin: 12px 0 0; color: var(--muted); font-size: 12px; }
-    .join-box { padding: 50px 30px; border: 1px solid var(--line-strong); border-radius: 22px; text-align: center; background: radial-gradient(ellipse at 50% 0%, rgba(215,184,117,.13), transparent 68%), var(--panel); }
+    /* The join section is deliberately unboxed: a quiet editorial layout, not a generic card. */
+    .join-box { max-width: 900px; margin-inline: auto; padding: 22px 0 12px; text-align: center; }
     .join-box h2 { max-width: 720px; margin: 13px auto; }
     .join-box p { max-width: 640px; margin: 0 auto 23px; color: var(--muted); font-size: 13px; }
     .join-box .actions { justify-content: center; margin-top: 0; }
+    .consent-row {
+      width: min(100%, 780px);
+      margin: 28px auto 22px;
+      padding: 19px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 17px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      text-align: left;
+      cursor: pointer;
+      transition: color .18s ease;
+    }
+    .consent-row:hover .consent-title { color: var(--gold-bright); }
+    .consent-row:focus-within { outline: none; }
+    .consent-row input[type="checkbox"] {
+      appearance: auto;
+      -webkit-appearance: checkbox;
+      accent-color: var(--gold);
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      margin: 2px 0 0;
+      cursor: pointer;
+    }
+    .consent-row input[type="checkbox"]:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 4px; }
+    .consent-copy { min-width: 0; display: grid; gap: 6px; }
+    .consent-title { color: var(--ink); font-size: 16px; font-weight: 650; line-height: 1.4; transition: color .18s ease; }
+    .consent-description { color: #c8c7bc; font-size: 13px; line-height: 1.7; }
+    .consent-footnote { color: var(--muted-2); font-size: 11px; line-height: 1.6; }
+    .consent-row.is-selected .consent-title { color: var(--gold-bright); }
+    /* Anti-bot honeypot: present in the form DOM, but never visible or keyboard-focusable to people. */
+    .honeypot {
+      position: absolute !important;
+      left: -10000px !important;
+      top: auto !important;
+      width: 1px !important;
+      height: 1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      clip-path: inset(50%) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+      padding: 0 !important;
+      margin: -1px !important;
+    }
+    .honeypot input {
+      width: 1px !important;
+      height: 1px !important;
+    }
     .join-note { margin-top: 15px; color: var(--muted-2); font-size: 10px; }
     .toast { position: fixed; z-index: 50; left: 50%; bottom: 24px; max-width: calc(100% - 32px); padding: 12px 17px; border: 1px solid var(--line-strong); border-radius: 999px; background: #25271f; color: var(--ink); font-size: 12px; box-shadow: 0 12px 40px rgba(0,0,0,.35); opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity .2s, transform .2s; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -155,7 +208,7 @@
       .principles, .faq { grid-template-columns: 1fr; }
       .support-panel { padding: 27px 22px; }
       .support-panel::after { right: 4px; top: -5px; font-size: 120px; }
-      .join-box { padding: 38px 20px; }
+      .join-box { padding: 15px 0 8px; }
       .actions { flex-direction: column; align-items: stretch; }
       .btn { width: 100%; }
       .footer-row { flex-direction: column; }
@@ -211,7 +264,7 @@
 
     <div class="wrap stats" aria-label="Project goals and status">
       <div class="stat"><strong>1,000,000</strong><span>Global reach goal · Not yet achieved</span></div>
-      <div class="stat"><strong>Free</strong><span>Participation · No payment required</span></div>
+      <div class="stat"><strong id="participantCount">—</strong><span id="participantCountLabel">Registered browsers · Live count pending</span></div>
       <div class="stat"><strong>Closed</strong><span>Contributions · Not accepting money</span></div>
     </div>
 
@@ -273,7 +326,7 @@
         <details><summary>Are you accepting contributions?</summary><p>No. Payments and fundraising are closed. No payment details are requested or collected on this website.</p></details>
         <details><summary>What would a future contribution support?</summary><p>The intended purpose and budget have not been finalised. They must be clearly published and reviewed before any contribution is accepted.</p></details>
         <details><summary>Will contributors receive money or a return?</summary><p>No financial return, repayment, reward or investment benefit is offered or promised. This is not an investment opportunity.</p></details>
-        <details><summary>Does the website record that I joined?</summary><p>Not yet. This first version does not register participants or collect personal information. The share action only helps you share the public page.</p></details>
+        <details><summary>How is participation counted?</summary><p>If registration is enabled, the site stores a random signed browser identifier in a secure cookie and a one-way hash in its database. It does not collect your name, email address or raw IP address through this feature. A browser-based record is not proof of one unique person; clearing cookies or using another browser may create another record.</p></details>
         <details><summary>Who is behind the project?</summary><p>An independent student-led concept project based in Vietnam. Any future financial operations will require appropriate adult oversight and legal review.</p></details>
         <details><summary>Is the one-million goal already achieved?</summary><p>No. One million is a future reach goal, not a current result. Views, unique visitors and participants must be measured and reported separately.</p></details>
       </div>
@@ -283,12 +336,30 @@
       <div class="join-box">
         <div class="eyebrow">Be part of the first conversation</div>
         <h2>Join for free. Help the idea travel.</h2>
-        <p>You can take part today by sharing this page with someone who may find the experiment interesting. No account, payment or personal information is required.</p>
-        <div class="actions">
-          <button class="btn btn-primary" id="shareBtn" type="button">SHARE THE EXPERIMENT <span aria-hidden="true">↗</span></button>
+        <p>Joining is free. Once registration is enabled, you can create one participation record for this browser. No name or email is required.</p>
+        <div class="participation-panel">
+          <div class="participant-count"><strong id="liveParticipantCount">—</strong><span>registered browser records</span></div>
+          <p class="count-method">A browser-based count, not a verified count of unique people.</p>
+          <form id="participationForm" novalidate>
+            <label class="consent-row" for="joinConsent">
+              <input id="joinConsent" type="checkbox" aria-describedby="consentDetails">
+              <span class="consent-copy">
+                <strong class="consent-title">Include this browser in the experiment</strong>
+                <span class="consent-description" id="consentDetails">I agree to the use of a random, signed browser identifier for up to 12 months so the project can record one participation entry for this browser.</span>
+                <span class="consent-footnote">Optional. No name, email address or raw IP address is requested. You can still share the experiment without registering.</span>
+              </span>
+            </label>
+            <label class="honeypot" aria-hidden="true" tabindex="-1">Leave this field empty<input id="websiteField" name="website" type="text" tabindex="-1" autocomplete="off"></label>
+            <div id="turnstileSlot" class="turnstile-slot" hidden></div>
+            <button class="btn btn-primary join-submit" id="joinBtn" type="submit" disabled>REGISTRATION NOT OPEN YET</button>
+            <p class="join-status" id="joinStatus" role="status" aria-live="polite">Registration is not active yet. You can still share the experiment for free.</p>
+          </form>
+        </div>
+        <div class="actions" style="margin-top:20px">
+          <button class="btn btn-secondary" id="shareBtn" type="button">SHARE THE EXPERIMENT <span aria-hidden="true">↗</span></button>
           <button class="btn btn-secondary" id="copyBtn" type="button">COPY PAGE LINK</button>
         </div>
-        <div class="join-note" id="joinNote" role="status" aria-live="polite">This prototype does not register participants or track shares.</div>
+        <div class="join-note">No contribution is required. Payments remain closed and no financial return is offered.</div>
       </div>
     </section>
   </main>
@@ -309,7 +380,21 @@
       const toast = document.getElementById('toast');
       const menuToggle = document.getElementById('menuToggle');
       const navLinks = document.getElementById('navLinks');
+      const joinForm = document.getElementById('participationForm');
+      const joinButton = document.getElementById('joinBtn');
+      const joinConsent = document.getElementById('joinConsent');
+      const joinStatus = document.getElementById('joinStatus');
+      const participantCount = document.getElementById('participantCount');
+      const liveParticipantCount = document.getElementById('liveParticipantCount');
+      const participantCountLabel = document.getElementById('participantCountLabel');
+      const turnstileSlot = document.getElementById('turnstileSlot');
+      const websiteField = document.getElementById('websiteField');
       let toastTimer;
+      let turnstileWidgetId = null;
+      let turnstileToken = null;
+      let registrationEnabled = false;
+      let personalShareUrl = null;
+      let alreadyRegistered = false;
 
       function showToast(message) {
         toast.textContent = message;
@@ -318,8 +403,12 @@
         toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2800);
       }
 
+      function shareUrl() {
+        return personalShareUrl || window.location.href;
+      }
+
       async function copyPageLink() {
-        const url = window.location.href;
+        const url = shareUrl();
         try {
           if (navigator.clipboard && window.isSecureContext) {
             await navigator.clipboard.writeText(url);
@@ -335,8 +424,8 @@
             field.remove();
             if (!copied) throw new Error('Copy command unavailable');
           }
-          showToast('Page link copied. Thanks for sharing the idea.');
-        } catch (error) {
+          showToast(personalShareUrl ? 'Your personal invitation link has been copied.' : 'Page link copied. Thanks for sharing the idea.');
+        } catch {
           showToast('Copy is unavailable in this browser. You can copy the page address from the address bar.');
         }
       }
@@ -345,7 +434,7 @@
         const shareData = {
           title: 'The $1 Global Experiment',
           text: 'A small idea. A global experiment. Explore it and join for free.',
-          url: window.location.href
+          url: shareUrl()
         };
         if (navigator.share) {
           try {
@@ -375,6 +464,147 @@
           menuToggle.textContent = 'MENU';
         }
       });
+
+      function setJoinButtonState() {
+        joinButton.disabled = !registrationEnabled || !joinConsent.checked || !turnstileToken || alreadyRegistered;
+      }
+
+      joinConsent.addEventListener('change', () => {
+        document.querySelector('.consent-row').classList.toggle('is-selected', joinConsent.checked);
+        setJoinButtonState();
+      });
+
+      function sourceFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const source = (params.get('utm_source') || '').toLowerCase();
+        const allowed = ['youtube', 'instagram', 'tiktok', 'press', 'partner', 'share'];
+        if (allowed.includes(source)) return source;
+        return params.get('ref') ? 'share' : 'direct';
+      }
+
+      async function loadStats() {
+        try {
+          const response = await fetch('/api/stats', { headers: { Accept: 'application/json' } });
+          if (!response.ok) return;
+          const data = await response.json();
+          if (!data.ok) return;
+          const formatted = Number(data.registeredBrowsers || 0).toLocaleString();
+          participantCount.textContent = formatted;
+          liveParticipantCount.textContent = formatted;
+          participantCountLabel.textContent = 'Registered browsers · Not verified unique people';
+        } catch {
+          // Static hosting or an unconfigured API leaves the live count unpublished.
+        }
+      }
+
+      function loadTurnstile(sitekey) {
+        turnstileSlot.hidden = false;
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.async = true;
+        script.defer = true;
+        script.onload = () => {
+          if (!window.turnstile) {
+            joinStatus.textContent = 'The security check could not load. Please try again later.';
+            return;
+          }
+          turnstileWidgetId = window.turnstile.render(turnstileSlot, {
+            sitekey,
+            action: 'participate',
+            callback(token) {
+              turnstileToken = token;
+              setJoinButtonState();
+              joinStatus.textContent = 'Security check complete. Confirm the consent box to join.';
+            },
+            'expired-callback'() {
+              turnstileToken = null;
+              setJoinButtonState();
+              joinStatus.textContent = 'Security check expired. Please complete it again.';
+            },
+            'error-callback'() {
+              turnstileToken = null;
+              setJoinButtonState();
+              joinStatus.textContent = 'The security check encountered an error. Please reload the page.';
+            }
+          });
+        };
+        script.onerror = () => {
+          joinStatus.textContent = 'The security check could not load. Please try again later.';
+        };
+        document.head.appendChild(script);
+      }
+
+      async function initializeParticipation() {
+        try {
+          const response = await fetch('/api/config', { headers: { Accept: 'application/json' } });
+          if (!response.ok) throw new Error('Configuration unavailable');
+          const config = await response.json();
+          if (!config.registrationEnabled || !config.turnstileSiteKey) {
+            joinStatus.textContent = 'Live registration is not open yet. You can still share the experiment for free.';
+            return;
+          }
+          registrationEnabled = true;
+          joinButton.textContent = 'JOIN THE EXPERIMENT FOR FREE';
+          joinStatus.textContent = 'Complete the security check and confirm consent to create your participation record.';
+          loadTurnstile(config.turnstileSiteKey);
+          setJoinButtonState();
+        } catch {
+          joinStatus.textContent = 'Live registration is not connected on this website yet. You can still share the experiment.';
+        }
+      }
+
+      joinForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!registrationEnabled || !joinConsent.checked || !turnstileToken || alreadyRegistered) return;
+
+        joinButton.disabled = true;
+        joinStatus.textContent = 'Submitting your free participation record…';
+        const params = new URLSearchParams(window.location.search);
+        const referralCode = params.get('ref');
+
+        try {
+          const response = await fetch('/api/participate', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              turnstileToken,
+              referralCode,
+              source: sourceFromUrl(),
+              website: websiteField.value
+            })
+          });
+          const data = await response.json();
+          if (!response.ok || !data.ok) {
+            throw new Error(data.code || 'registration_failed');
+          }
+
+          alreadyRegistered = true;
+          personalShareUrl = data.shareUrl || null;
+          participantCount.textContent = Number(data.registeredBrowsers || 0).toLocaleString();
+          liveParticipantCount.textContent = Number(data.registeredBrowsers || 0).toLocaleString();
+          participantCountLabel.textContent = 'Registered browsers · Not verified unique people';
+          joinButton.textContent = 'YOU ARE ALREADY IN';
+          joinStatus.textContent = data.alreadyRegistered
+            ? 'This browser was already registered. Your invitation link is ready to share.'
+            : 'You are in. Thank you for taking part. Your personal invitation link is ready.';
+          showToast(data.alreadyRegistered ? 'Your browser was already registered.' : 'Thanks for joining THE $1 experiment.');
+        } catch (error) {
+          const messages = {
+            verification_failed: 'Security verification failed or expired. Please complete the challenge again.',
+            registration_not_configured: 'Registration is temporarily unavailable. Please try again later.',
+            same_origin_required: 'This request could not be verified. Please reload the page.',
+            registration_unavailable: 'Registration is temporarily unavailable. Please try again later.'
+          };
+          joinStatus.textContent = messages[error.message] || 'We could not complete registration. Please try again.';
+          turnstileToken = null;
+          if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+          setJoinButtonState();
+        }
+      });
+
+      initializeParticipation();
+      loadStats();
     })();
   </script>
 </body>
