@@ -1,0 +1,5 @@
+# LOCAL DEVELOPMENT ONLY. Never copy these test credentials to production.
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+TURNSTILE_TEST_MODE=true
+PARTICIPANT_COOKIE_SECRET=replace-this-with-a-random-local-secret-at-least-32-characters-long
