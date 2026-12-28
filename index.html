@@ -244,7 +244,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <section class="section split" id="join"><div><span class="tag" data-v="Tham gia miễn phí">Free participation</span><h2 data-v="Đến lượt bạn.">Over to you.</h2><p data-v="Đăng ký trình duyệt này để nhận liên kết mời của riêng bạn. Bạn cũng có thể chia sẻ đường dẫn chung mà không cần đăng ký.">Register this browser to get your invitation link. Prefer to skip registration? Share the public link with a friend.</p><div class="actions"><button class="copy" data-copy id="inviteCopy" data-v="Chép liên kết">Copy link</button></div></div>
 <form class="paper" id="form"><noscript>Turn on JavaScript to register. You can still share this page.</noscript><label><input type="checkbox" id="agree" autocomplete="off"><span data-v="Tôi đồng ý lưu cookie chứa mã ngẫu nhiên có chữ ký trong tối đa 12 tháng để tính một lượt đăng ký cho trình duyệt này.">I agree to a cookie that stores a random, signed ID for up to 12 months to count this browser once.</span></label>
 <label class="trap" aria-hidden="true">Leave empty<input type="text" name="website" id="bait" autocomplete="off" tabindex="-1"></label>
-<div id="security"></div><button id="send" class="cta" disabled data-v="Đăng ký miễn phí">Join for free</button><p class="caption" role="status" id="note"></p><button type="button" class="inline" hidden id="retry" data-v="Thử lại">Try again</button></form></section>
+<div id="security"></div><button id="send" class="cta" disabled data-v="Đăng ký miễn phí">Join for free</button><p class="caption" role="status" id="note"></p><button type="button" class="inline" hidden id="retry" data-v="Thử lại">Try again</button><a class="inline" hidden id="previewLink" href="https://feature-free-participation-s.the-1-dollar-global-experiment.pages.dev/#join" data-v="Mở bản Preview chính">Open main preview</a></form></section>
 <section class="section invite" id="share"><span class="tag" data-v="Dành cho nhà sáng tạo và bạn bè">For creators & friends</span><p id="quote" data-v="“Một học sinh ở Việt Nam muốn biết một câu hỏi có thể đi bao xa. Mình chuyển nó đến bạn. Bạn sẽ gửi cho ai tiếp theo?”">“A student in Vietnam wants to see how far one question can travel. I’m passing it to you. Who would you send it to next?”</p>
 <button class="copy" id="caption" data-v="Chép lời mời">Copy invitation</button><button id="shareBtn" class="inline" data-v="Chia sẻ">Share</button><input id="manual" readonly hidden aria-label="Copy invitation manually"><div class="caption" data-v="Bạn có thể sửa lời mời theo cách của mình. Việc chia sẻ không đồng nghĩa với bảo chứng cho dự án.">Make it your own. Sharing the question doesn’t imply an endorsement.</div></section>
 <section class="section split" id="faq"><div><span class="tag" data-v="Hỏi đáp">FAQ</span><h2 data-v="Đằng sau con số.">Behind the count.</h2></div><div class="answers">
@@ -259,18 +259,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 'use strict';
 const $=id=>document.getElementById(id),fallback='https://feature-free-participation-s.the-1-dollar-global-experiment.pages.dev/',local=!/^https?:$/.test(location.protocol),base=local?fallback:location.origin+'/',params=new URLSearchParams(location.search);
 const ui=[...document.querySelectorAll('[data-v]')];ui.forEach(e=>e.dataset.en=e.innerHTML);
-let latestTotal=0,vi=false,personal='',token='',busy=false,done=false,widget=null,mode='loading',stats=false,toastTimer,timeout;
+let latestTotal=0,vi=false,personal='',token='',busy=false,done=false,widget=null,mode='loading',stats=false,toastTimer,siteKey='',attempt=0,code='',scriptNode=null;
 const tr=(a,b)=>vi?b:a;
 const messages={
+ consent:['Select the box above to start Cloudflare verification.','Đánh dấu ô đồng ý ở trên để bắt đầu xác minh Cloudflare.'],
+ script:['Loading the security check…','Đang tải bước xác minh…'],
+ expired:['The security check expired. Start a new check below.','Phiên xác minh đã hết hạn. Bạn có thể xác minh lại bên dưới.'],
+ rejected:['Cloudflare couldn’t verify this session. Registration hasn’t been sent. You can still share the public link.','Cloudflare chưa xác minh được phiên này. Trang chưa gửi đăng ký. Bạn vẫn có thể chia sẻ liên kết chung.'],
+ setup:['Verification is unavailable on this address. Please use the project’s main preview link.','Xác minh chưa khả dụng tại địa chỉ này. Hãy dùng đường dẫn Preview chính của dự án.'],
+ unavailable:['We couldn’t load the security check. Please check your connection.','Không tải được bước xác minh. Hãy kiểm tra kết nối mạng.'],
+ configError:['Couldn’t load registration settings. Check your connection.','Chưa tải được cấu hình đăng ký. Hãy kiểm tra kết nối mạng.'],
+ denied:['The server couldn’t confirm the security check. Please verify again.','Máy chủ chưa xác nhận được kết quả. Hãy xác minh lại.'],
  loading:['Checking availability…','Đang kiểm tra…'],offline:['Open the online preview to register.','Mở trang thử nghiệm trực tuyến để đăng ký.'],closed:['Registration is closed. You can still share the link.','Đăng ký đang đóng. Bạn vẫn có thể chia sẻ liên kết.'],
  wait:['Complete the security check to continue.','Hoàn tất bước xác minh để tiếp tục.'],ready:['Check the consent box to join.','Đánh dấu đồng ý để tham gia.'],confirmed:['Ready to join.','Sẵn sàng tham gia.'],
  error:['The security check could not finish. Please try again.','Chưa xác minh được. Vui lòng thử lại.'],sending:['Registering this browser…','Đang đăng ký trình duyệt…'],failed:['We couldn’t confirm registration. Try again.','Chưa xác nhận được đăng ký. Hãy thử lại.'],new:['Welcome! Your invitation link is ready.','Chào bạn! Liên kết mời của bạn đã sẵn sàng.'],old:['Already registered. Your invitation link is ready.','Đã đăng ký trước đó. Liên kết mời đã sẵn sàng.'],missing:['Registered. You can share the public link.','Đã đăng ký. Bạn có thể chia sẻ đường dẫn chung.']};
 function render(){
  $('method').textContent=stats?tr('Invites are included in the total. We count browsers. The number of people may differ.','Lượt qua lời mời nằm trong tổng số. Số trình duyệt không tương đương số người.'):tr('Live counts unavailable. A dash means no data, not zero.','Chưa tải được số liệu. Dấu gạch biểu thị thiếu dữ liệu, không phải số 0.');
- $('send').disabled=busy||done||!token||!$('agree').checked;$('agree').disabled=busy||done||local||mode==='closed';
+ $('send').disabled=busy||done||!token||!$('agree').checked;$('agree').disabled=busy||done||local||!siteKey||mode==='closed';
  $('send').textContent=done?tr('Joined ✓','Đã tham gia ✓'):busy?tr('Joining…','Đang đăng ký…'):tr('Join for free','Đăng ký miễn phí');
  $('note').textContent=tr(...messages[mode==='ready'&&$('agree').checked?'confirmed':mode]);
- $('retry').hidden=!['error','failed'].includes(mode);
+ if(code)$('note').textContent+=' ('+tr('Code ','Mã ')+code+')';
+ $('retry').hidden=!['expired','unavailable','error','failed','denied','configError'].includes(mode);
+ $('retry').textContent=mode==='configError'?tr('Reload settings','Tải lại cấu hình'):tr('Restart verification','Xác minh lại');
+ $('previewLink').hidden=mode!=='setup'||base===fallback;
  if(personal)document.querySelectorAll('[data-copy]').forEach(b=>b.textContent=tr('Copy invite','Chép lời mời'));
 }
 function set(m){mode=m;render()}
@@ -282,25 +293,81 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(link()));
 const caption=()=>$('quote').textContent+' '+link();$('caption').onclick=()=>copy(caption());
 $('shareBtn').onclick=async()=>{try{await navigator.share({title:'The $1 Global Experiment',text:$('quote').textContent,url:link()})}catch(e){if(e.name!=='AbortError')copy(caption())}};
 const source=(params.get('utm_source')||'').toLowerCase(),referralCode=params.get('ref');
-const get=async(path,init={})=>{const r=await fetch('/api/'+path,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(15000),...init});if(!r.ok)throw Error();return r.json()};
+const get=async(path,init={})=>{const r=await fetch('/api/'+path,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(15000),...init});if(!r.ok){const body=await r.json().catch(()=>({}));throw Error(body?.code||'request_failed')}return r.json()};
 const valid=n=>Number.isSafeInteger(n)&&n>=0;
 async function counts(){try{const d=await get('stats');if(d.ok&&valid(d.registeredBrowsers)&&valid(d.referredRegistrations)&&d.referredRegistrations<=d.registeredBrowsers&&d.registeredBrowsers>=latestTotal){latestTotal=d.registeredBrowsers;stats=true;$('count').textContent=d.registeredBrowsers.toLocaleString('en-US');$('ref').textContent=d.referredRegistrations.toLocaleString('en-US')}}catch{}render()}
-$('agree').onchange=render;
-$('retry').onclick=()=>location.reload();
-const blocked=()=>{if(!done&&!busy){token='';set('error')}};
-async function start(){try{
- const cfg=await get('config');if(cfg.registrationEnabled!==true||!cfg.turnstileSiteKey)return set('closed');
- set('wait');const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onerror=blocked;
- timeout=setTimeout(()=>{if(!token)blocked()},60000);
- s.onload=()=>{try{widget=window.turnstile.render($('security'),{sitekey:cfg.turnstileSiteKey,action:'participate',size:'flexible',callback:v=>{if(done||busy)return;clearTimeout(timeout);token=v;set('ready')},'expired-callback':blocked,'error-callback':blocked,'timeout-callback':blocked})}catch{blocked()}};
- document.head.appendChild(s)}catch{set('failed')}}
-$('form').onsubmit=async e=>{e.preventDefault();if(done||busy||!token||!$('agree').checked)return;busy=true;set('sending');
+function clearCheck(){
+ attempt++;
+ token='';
+ code='';
+ if(scriptNode){scriptNode.onload=null;scriptNode.onerror=null;scriptNode.remove();scriptNode=null}
+ if(widget!==null){try{window.turnstile.remove(widget)}catch{}widget=null}
+ $('security').replaceChildren();
+}
+function beginCheck(){
+ if(!siteKey||busy||done)return;
+ clearCheck();
+ if(!$('agree').checked)return set('consent');
+ const current=attempt;
+ const active=()=>attempt===current&&!busy&&!done&&$('agree').checked;
+ const fail=(state,value='')=>{
+   if(!active())return true;
+   token='';
+   code=/^\d{6}$/.test(String(value))?String(value):'';
+   set(state);
+   return true;
+ };
+ const mount=()=>{
+   if(!active())return;
+   set('wait');
+   try{
+     widget=window.turnstile.render($('security'),{
+       sitekey:siteKey,action:'participate',size:'flexible',language:vi?'vi':'en',
+       retry:'never','refresh-expired':'never','refresh-timeout':'never',
+       callback:v=>{if(!active()||!v)return;code='';token=v;set('ready')},
+       'expired-callback':()=>fail('expired'),
+       'timeout-callback':()=>fail('expired'),
+       'error-callback':value=>{
+         const id=String(value);
+         if(/^(600|300)/.test(id))return fail('rejected',id);
+         if(['110600','110620'].includes(id))return fail('expired',id);
+         if(['110100','110110','110200','400020','400070'].includes(id))return fail('setup',id);
+         return fail('error',id);
+       }
+     });
+   }catch{fail('unavailable')}
+ };
+ if(window.turnstile?.render)return mount();
+ set('script');
+ const s=scriptNode=document.createElement('script');
+ s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+ s.async=true;
+ s.onerror=()=>fail('unavailable');
+ s.onload=mount;
+ document.head.appendChild(s);
+}
+$('agree').checked=false;
+$('agree').onchange=beginCheck;
+$('retry').onclick=()=>{if(mode==='configError')start();else if(!$('retry').hidden)beginCheck()};
+async function start(){
+ set('loading');
+ try{
+   const cfg=await get('config');
+   if(cfg.registrationEnabled!==true||!cfg.turnstileSiteKey)return set('closed');
+   siteKey=cfg.turnstileSiteKey;
+   set('consent');
+ }catch{set('configError')}
+}
+$('form').onsubmit=async e=>{e.preventDefault();if(done||busy||mode!=='ready'||!token||!$('agree').checked)return;busy=true;set('sending');
  try{const d=await get('participate',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({turnstileToken:token,referralCode,source:['youtube','instagram','tiktok','press','partner','share'].includes(source)?source:referralCode?'share':'direct',website:$('bait').value})});
  if(!d.ok)throw Error();done=true;busy=false;token='';$('security').hidden=true;
  if(d.shareUrl)try{const u=new URL(d.shareUrl,base);if(u.origin===location.origin&&u.searchParams.get('ref')){const clean=new URL(base);clean.searchParams.set('ref',u.searchParams.get('ref'));clean.hash='join';personal=clean.href}}catch{}
  if(valid(d.registeredBrowsers)){latestTotal=d.registeredBrowsers;$('count').textContent=latestTotal.toLocaleString('en-US');}
  set(!personal?'missing':d.alreadyRegistered?'old':'new');counts()
- }catch{busy=false;token='';set('failed');if(widget!==null)window.turnstile.reset(widget)}};
+ }catch(error){
+   busy=false;clearCheck();
+   set(error.message==='verification_failed'?'denied':error.message==='registration_not_configured'?'closed':'failed');
+ }};
 render();if(local){set('offline');const a=document.createElement('a');a.href=fallback+'#join';a.className='inline';a.textContent='Open Preview ↗';$('form').appendChild(a)}else{counts();start()}
 })();
 </script></body></html>
