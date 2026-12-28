@@ -289,7 +289,7 @@ html{scroll-padding-top:28px}.hero .tag{color:#9a3b28}.hero .inline{font-size:16
 <details><summary data-v="Dữ liệu nào được sử dụng?">What data does joining use?</summary><p data-v="Biểu mẫu không yêu cầu tên hoặc email. Cloudflare Turnstile kiểm tra trình duyệt để hạn chế bot. Khi đăng ký, chúng mình gửi mã xác minh, nguồn truy cập và mã mời nếu có. Liên kết cá nhân giúp ghi nhận lượt giới thiệu. Xóa cookie chỉ xóa mã trên thiết bị.">The form asks for no name or email. Cloudflare Turnstile checks the browser for bots. Joining sends a verification token, a source category and any referral code. A personal link credits referrals. Clearing cookies removes the local ID only.</p><p><a class="inline" href="https://www.cloudflare.com/privacypolicy/" rel="noreferrer">Cloudflare privacy policy ↗</a></p></details>
 <details><summary data-v="Ai đứng sau dự án?">Who’s behind this?</summary><p data-v="Đây là một thử nghiệm độc lập do học sinh khởi xướng ở Việt Nam. Không có người nổi tiếng hay tổ chức nào được giới thiệu là nhà tài trợ.">This independent student project started in Vietnam. We don’t claim any celebrity or institutional backing.</p></details>
 </div></section></main>
-<footer><b>The $1 Global Experiment</b><span data-v="Miễn phí tham gia · Chưa nhận tiền">Free to join · Payments closed</span><a href="#top" data-v="Đầu trang ↑">Back to top ↑</a></footer></div><div id="toast" role="status"></div>
+<footer><b>The $1 Global Experiment</b><a hidden id="sandboxLink" href="/checkout" data-v="Thử PayPal · Không thu tiền">Test PayPal · No charge</a><span data-v="Miễn phí tham gia · Chưa nhận tiền">Free to join · Payments closed</span><a href="#top" data-v="Đầu trang ↑">Back to top ↑</a></footer></div><div id="toast" role="status"></div>
 <script>
 (()=>{
 'use strict';
@@ -449,6 +449,11 @@ $('form').onsubmit=async e=>{e.preventDefault();if(done||busy||mode!=='ready'||!
    busy=false;clearCheck();
    set(error.message==='verification_failed'?'denied':error.message==='registration_not_configured'?'closed':'failed');
  }};
+const sandboxLink=$('sandboxLink');
+if(location.origin==='https://postcards.the-1-dollar-global-experiment.pages.dev'){
+ sandboxLink.hidden=false;
+ sandboxLink.addEventListener('click',()=>{sandboxLink.href=vi?'/checkout?lang=vi':'/checkout'});
+}
 const hostedPreview=location.hostname?.endsWith('.the-1-dollar-global-experiment.pages.dev')&&base!==fallback;
 render();if(hostedPreview){
  const target=new URL(fallback);
