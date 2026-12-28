@@ -212,6 +212,11 @@ html{scroll-padding-top:28px}.hero .tag{color:#9a3b28}.hero .inline{font-size:16
 #manual{margin-top:10px}.letter p{font-size:18px}.letter strong{display:block;margin-bottom:4px}
 @media(max-width:1000px){nav{display:none}.hero .actions{gap:15px}.hero .cta{gap:12px}.hero .inline{font-size:15px}}
 @media(max-width:720px){#share{padding-block:32px}.cardWrap{padding-top:14px}.ledger{flex-wrap:wrap}.hero .actions{margin-top:18px}.hero .inline{font-size:14px}.hero .sub{margin-top:13px}.hero .cta{padding:14px 16px}.hero .tag{letter-spacing:.07em}}
+
+#film{display:grid;grid-template-columns:1fr minmax(265px,35%);align-items:center;gap:7%;padding:50px 6%;background:#e7edf1;border-radius:5px;margin-top:36px}
+#film h2{font-size:clamp(42px,4.8vw,75px)}#film video{display:block;width:100%;max-height:72vh;background:#162738;aspect-ratio:9/16;margin:auto;border-radius:6px;box-shadow:6px 7px 0 #14253620}
+#film details{margin-top:24px;font-size:15px;max-width:50ch}#film summary{cursor:pointer;text-decoration:underline;text-underline-offset:4px}#film details p{margin-top:10px}
+@media(max-width:720px){#film{display:flex;flex-direction:column-reverse;align-items:stretch;gap:30px;padding:28px 6%}#film video{max-width:260px;max-height:none}#film h2{font-size:37px}}
 </style></head>
 <body id="top"><div class="wrap">
 <header><a class="brand" href="#top"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="24" fill="#cc3820"/><g fill="none" stroke="#fff6e3" stroke-width="1.5" transform="rotate(-24 25 25)"><circle cx="25" cy="25" r="17"/><ellipse cx="25" cy="25" rx="8" ry="17"/><path d="M8 25H42M11 16Q25 23 39 16M11 34Q25 27 39 34"/></g></svg>The $1 Global<br>Experiment</a>
@@ -220,7 +225,7 @@ html{scroll-padding-top:28px}.hero .tag{color:#9a3b28}.hero .inline{font-size:16
 <div><span class="tag" data-v="Thử nghiệm toàn cầu &nbsp; / &nbsp; 01">The global experiment &nbsp; / &nbsp; 01</span>
 <h1 data-v="Một đô la<br>đi <span class='hot'>bao xa?</span>">How far can<br><span class="hot">$1</span> travel?</h1>
 <p data-v="Ở nơi bạn sống, 1 USD mua được gì? Làm một tấm bưu thiếp, gửi cho một người bạn ở xa và xem câu trả lời của họ khác bạn thế nào.">What can a dollar buy where you live? Make a postcard, send it to a friend far away and see how their answer compares.</p>
-<div class="actions"><a class="cta" href="#share" data-v="Tạo bưu thiếp">Make a postcard</a><a class="inline" href="#story" data-v="Vì sao là 1 USD?">Why a dollar?</a></div>
+<div class="actions"><a class="cta" href="#share" data-v="Tạo bưu thiếp">Make a postcard</a><a class="inline" href="#film" data-v="▶ Xem phim · 15 giây">▶ Watch · 15 sec</a></div>
 <p class="sub" data-v="Miễn phí. Không cần đăng ký để làm bưu thiếp.">Free to make. No signup or payment required.</p></div></div>
 <svg class="art" viewBox="0 0 600 550" aria-hidden="true">
 <defs>
@@ -250,6 +255,16 @@ html{scroll-padding-top:28px}.hero .tag{color:#9a3b28}.hero .inline{font-size:16
 <div><strong id="ref">—</strong><span class="micro" data-v="Qua lời mời">Joined via invites</span></div>
 <div><strong>1,000,000</strong><span class="micro" data-v="Mục tiêu tiếp cận">People we hope to reach</span></div></div>
 <p class="caption" id="method"></p></section>
+<section class="section" id="film">
+<div><span class="tag" data-v="Phim ngắn 01 &nbsp; / &nbsp; 15 giây">Short film 01 &nbsp; / &nbsp; 15 seconds</span>
+<h2 data-v="Một tách trà cho hai người.">Tea for two.</h2>
+<p data-v="Có những người mình từng ngồi cùng mỗi ngày, rồi bỗng phải hẹn trước cả tháng mới gặp được. Bạn nhớ ai khi nhìn thấy chiếc ghế đối diện?">Some friends go from sitting across from us every day to living a whole time zone away. Who came to mind for you?</p>
+<div class="actions"><a class="cta" href="#share" data-v="Viết cho người ấy">Write them a card</a></div>
+<details><summary data-v="Đọc lời phim">Read the film text</summary>
+<p data-v="Một đô la mua được gì? Có lẽ là một tách trà. Bạn ước ai đang ngồi đối diện mình? Hãy nghĩ một chút. Bạn vừa nghĩ đến một người rồi. Gửi người ấy một lời chào. Giữ lại một đô la và gửi tấm bưu thiếp đi nhé.">What can one dollar buy? Maybe a cup of tea. Who do you wish was sitting across from you? Give it a second. You just thought of someone. Send them a little hello. Keep the dollar. Send the card.</p></details>
+</div>
+<video controls preload="none" poster="cover.jpg" playsinline width="540" height="960" style="height:auto" aria-label="Tea for two"><source src="postcard.mp4" type="video/mp4"><track kind="subtitles" label="Tiếng Việt" src="vi.vtt" srclang="vi"><a href="postcard.mp4">MP4</a></video>
+</section>
 <section id="story" class="section split"><div><span class="tag" data-v="Vì sao là 1 USD?">Why a dollar?</span><h2 data-v="Cùng một đô la. Muôn vàn câu chuyện.">A dollar means something different everywhere.</h2><div class="ledger"><span class="micro" data-v="Chưa nhận tiền">Payments closed</span><a class="inline" href="#faq" data-v="Tiền sẽ đi đâu?">Where would it go?</a></div></div>
 <div class="letter"><p data-v="Khi bắt đầu dự án này, mình tự hỏi điều gì sẽ xảy ra nếu một triệu người cùng góp 1 USD. Rồi mình nghĩ đến câu hỏi khác. Mỗi người sẽ phải dành ra điều gì để có 1 USD đó?">I started this project wondering what would happen if a million people each gave a dollar. Then I wondered what each of us would be giving up.</p>
 <p data-v="Có người nghĩ đến bữa sáng. Có người nghĩ đến một phần tiền vé xe buýt. Hãy kể một điều nhỏ trong ngày của bạn mà người ở cách xa hàng nghìn cây số có thể chưa biết.">For one person it might be breakfast. For someone else, part of a bus fare. Tell a friend one little detail of your day they’d never learn from an exchange rate.</p>
@@ -262,13 +277,13 @@ html{scroll-padding-top:28px}.hero .tag{color:#9a3b28}.hero .inline{font-size:16
 <p class="caption" data-v="Nhập một món đồ hoặc dịch vụ. Đừng ghi địa chỉ hay thông tin cá nhân. Câu trả lời chỉ nằm trên thiết bị cho đến khi bạn chia sẻ.">Name an item or a service. Leave out personal details and addresses. Your answer stays on this device until you share it.</p>
 <div class="actions"><button class="cta" id="shareBtn" data-v="Chia sẻ">Share</button><button class="copy" id="caption" data-v="Chép lời mời">Copy invite</button><button class="inline" id="saveCard" data-v="Tải ảnh PNG ↓">Save PNG ↓</button></div>
 <input id="manual" readonly hidden aria-label="Copy this invitation manually">
-</div><div class="cardWrap"><canvas id="postcard" width="1200" height="960" role="img" aria-label="The $1 Global Experiment"></canvas><p id="quote" aria-live="polite"></p><p class="caption" data-v="Dành cho nhà sáng tạo — đăng bưu thiếp của bạn và mời mọi người trả lời bằng một món đồ ở nơi họ sống.">For creators — post your card and ask your audience to reply with one thing a dollar buys where they live.</p></div></section>
+</div><div class="cardWrap"><canvas id="postcard" width="1200" height="960" role="img" aria-label="The $1 Global Experiment"></canvas><p id="quote"></p><p class="caption" data-v="Dành cho nhà sáng tạo — đăng bưu thiếp của bạn và mời mọi người trả lời bằng một món đồ ở nơi họ sống.">For creators — post your card and ask your audience to reply with one thing a dollar buys where they live.</p></div></section>
 <section class="section split" id="join"><div><span class="tag" data-v="Tham gia miễn phí">Free participation</span><h2 data-v="Đến lượt bạn.">Over to you.</h2><p data-v="Đăng ký trình duyệt này để nhận liên kết mời của riêng bạn. Bạn cũng có thể chia sẻ đường dẫn chung mà không cần đăng ký.">Register this browser to get your invitation link. Prefer to skip registration? Share the public link with a friend.</p><div class="actions"><button class="copy" data-copy id="inviteCopy" data-v="Chép liên kết">Copy link</button></div></div>
 <form class="paper" id="form"><noscript>Turn on JavaScript to register. You can still share this page.</noscript><label><input type="checkbox" id="agree" autocomplete="off"><span data-v="Tôi đồng ý lưu cookie chứa mã ngẫu nhiên có chữ ký trong tối đa 12 tháng để tính một lượt đăng ký cho trình duyệt này.">I agree to a cookie that stores a random, signed ID for up to 12 months to count this browser once.</span></label>
 <label class="trap" aria-hidden="true">Leave empty<input type="text" name="website" id="bait" autocomplete="off" tabindex="-1"></label>
 <div id="security"></div><button id="send" class="cta" disabled data-v="Đăng ký miễn phí">Join for free</button><p class="caption" role="status" id="note"></p><button type="button" class="inline" hidden id="retry" data-v="Thử lại">Try again</button><a class="inline" hidden id="previewLink" href="https://feature-free-participation-s.the-1-dollar-global-experiment.pages.dev/#join" data-v="Mở bản Preview chính">Open main preview</a></form></section>
 <section class="section split" id="faq"><div><span class="tag" data-v="Hỏi đáp">FAQ</span><h2 data-v="Đằng sau con số.">Behind the count.</h2></div><div class="answers">
-<details open><summary data-v="Số tiền được dùng vào việc gì?">Where does the dollar go?</summary><p data-v="Bạn không cần gửi tiền. Dự án chưa chọn mục đích sử dụng hay bên nhận tiền. Trước khi nhận bất kỳ khoản nào, chúng mình sẽ công bố mục đích, người quản lý, chi phí, phí giao dịch và cách đối chiếu thu chi. Đăng ký không phải cam kết đóng góp.">You keep it. We haven’t chosen a use for the money or a recipient. Before we accept a dollar, we’ll publish the purpose, who handles it, the budget, fees and how you can check the results. Joining creates no financial commitment.</p></details>
+<details open><summary data-v="Số tiền được dùng vào việc gì?">Where does the dollar go?</summary><p data-v="Đây là thử nghiệm sáng tạo độc lập. Bạn không cần gửi tiền. Chưa có bên nhận tiền hay ngân sách được duyệt. Trước khi nhận bất kỳ khoản nào, chúng mình sẽ công bố mục đích, người quản lý, chi phí, phí giao dịch và cách đối chiếu thu chi. Đăng ký không phải cam kết đóng góp.">You keep it. This is an independent creative experiment. There’s no payment recipient or approved budget. Before we accept a dollar, we’ll publish the purpose, who handles it, the budget, fees and how you can check the results. Joining creates no financial commitment.</p></details>
 <details><summary data-v="Bưu thiếp có được đăng công khai không?">Will my postcard appear in a public gallery?</summary><p data-v="Không. Trang tạo ảnh trong trình duyệt. Tải ảnh sẽ lưu tệp PNG. Nút chia sẻ gửi lời mời và đường dẫn đến ứng dụng bạn chọn. Bạn quyết định gửi cho ai.">No. Your browser makes the image. Save PNG downloads it. Share sends the invitation text and link to the app you choose. You decide who sees it.</p></details>
 <details><summary data-v="Một triệu người được tính thế nào?">How do you count a million people?</summary><p data-v="Một triệu là mục tiêu tiếp cận. Chúng mình đếm đăng ký theo cookie. Xóa cookie hoặc đổi thiết bị có thể khiến một người được tính nhiều lần. Nhiều người dùng chung trình duyệt có thể chỉ được tính một lần. Lượt qua lời mời nằm trong tổng số đăng ký.">A million is our reach goal. We count browser registrations using cookies. Clearing cookies or switching devices can count you again. People sharing a browser may count once. Invite registrations are part of the total.</p></details>
 <details><summary data-v="Dữ liệu nào được sử dụng?">What data does joining use?</summary><p data-v="Biểu mẫu không yêu cầu tên hoặc email. Cloudflare Turnstile kiểm tra trình duyệt để hạn chế bot. Khi đăng ký, chúng mình gửi mã xác minh, nguồn truy cập và mã mời nếu có. Liên kết cá nhân giúp ghi nhận lượt giới thiệu. Xóa cookie chỉ xóa mã trên thiết bị.">The form asks for no name or email. Cloudflare Turnstile checks the browser for bots. Joining sends a verification token, a source category and any referral code. A personal link credits referrals. Clearing cookies removes the local ID only.</p><p><a class="inline" href="https://www.cloudflare.com/privacypolicy/" rel="noreferrer">Cloudflare privacy policy ↗</a></p></details>
@@ -307,7 +322,7 @@ function render(){
  if(personal)document.querySelectorAll('[data-copy]').forEach(b=>b.textContent=tr('Copy invite','Chép lời mời'));
 }
 function set(m){mode=m;render()}
-$('lang').onclick=()=>{vi=!vi;document.documentElement.lang=vi?'vi':'en';$('lang').textContent=vi?'EN':'VI';$('lang').setAttribute('aria-label',vi?'English':'Tiếng Việt');ui.forEach(e=>e.innerHTML=vi?e.dataset.v:e.dataset.en);render();drawCard()};
+$('lang').onclick=()=>{vi=!vi;document.documentElement.lang=vi?'vi':'en';$('lang').textContent=vi?'EN':'VI';$('lang').setAttribute('aria-label',vi?'English':'Tiếng Việt');ui.forEach(e=>e.innerHTML=vi?e.dataset.v:e.dataset.en);const track=document.querySelectorAll("video")[0]?.textTracks?.[0];if(track)track.mode=vi?"showing":"disabled";render();drawCard()};
 const link=()=>personal||base;
 function flash(t){clearTimeout(toastTimer);$('toast').textContent=t;toastTimer=setTimeout(()=>$('toast').textContent='',2600)}
 async function copy(text){try{await navigator.clipboard.writeText(text);$('manual').hidden=true;flash(tr('Copied!','Đã sao chép!'))}catch{const m=$('manual');m.hidden=false;m.value=text;m.focus();m.select();flash(tr('Select and copy the text below.','Chọn và chép nội dung bên dưới.'))}}
@@ -318,7 +333,7 @@ function drawCard(){
  input.placeholder=tr('a cup of tea','một ly trà');
  const q=tr('What can $1 buy where you live?','Ở nơi bạn sống, 1 USD mua được gì?');
  const lead=tr('Around here, $1 buys about','Ở chỗ mình, 1 USD mua được khoảng');
- const msg=(answer?lead+' '+answer+'. ':'')+q+' '+tr('Send a postcard back.','Gửi lại mình một bưu thiếp nhé.');
+ const msg=(answer?lead+' '+answer+'. ':'')+q+' '+tr('Wish you were here.','Ước gì bạn ở đây.');
  $('quote').textContent=msg;cv.setAttribute('aria-label',msg);$('manual').hidden=true;
  const pen=cv.getContext('2d');
  pen.fillStyle='#faf6e9';pen.fillRect(0,0,1200,960);
@@ -349,7 +364,7 @@ function drawCard(){
  do{wrap();if(lines.length<=3)break;fs-=5}while(fs>=40);
  lines.forEach((l,i)=>write(l,70,545+(i-(lines.length-1)/2)*fs*1.13,fs,blue));
  pen.fillStyle=ink;pen.fillRect(70,734,1060,3);
- write(answer?q:tr('Send a postcard back.','Gửi lại mình một bưu thiếp nhé.'),70,821,49);
+ write(tr('Wish you were here.','Ước gì bạn ở đây.'),70,821,49);
  write(tr('PASS IT ON    /    FREE TO JOIN','CHUYỂN TIẾP    /    THAM GIA MIỄN PHÍ'),70,889,27,red,'monospace');
 }
 $('answer').oninput=drawCard;
