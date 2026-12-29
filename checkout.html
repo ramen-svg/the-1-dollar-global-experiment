@@ -158,6 +158,16 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 
 .test{display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center;min-height:68vh}.test h1{font-size:clamp(52px,5vw,78px);line-height:1.09}.test h1 em{color:var(--rust)}.ticket{border:1px solid var(--line);padding:clamp(20px,3vw,39px);min-width:0;background:white}.tag,.ticket small{color:var(--rust);font-size:12px;text-transform:uppercase;font-weight:bold;letter-spacing:1px}.line{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}.start{width:100%;background:var(--moss);color:white;font-weight:bold;text-align:center;border-radius:4px}.back{display:inline-block;text-decoration:underline;margin-top:20px}.fine,#state{font-size:14px}#state{margin-top:15px}#mode{color:var(--rust)}.choices button{font-family:DM,sans-serif;font-size:16px;text-align:center;display:block}.ticket .choices [aria-pressed=true]{background:var(--moss)}.ticket .choices button:hover{color:var(--ink);background:var(--gold)}#lang{font-size:14px;font-weight:bold}.test>section{min-width:0}html[lang=vi] .test h1{font-size:clamp(44px,4.5vw,68px)}@media(max-width:800px){.test{grid-template-columns:1fr;gap:34px}}
 fieldset{border:none;padding:0;margin:18px 0 4px;min-width:0}legend,label{font-size:15px;display:block;font-weight:bold}.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}.choices button{background:#faf6e9;border:1px solid #bfbdaf;border-radius:9px;padding:11px 0}.choices [aria-pressed=true]{background:#152637;color:white;border-color:#152637}.choice{display:flex;align-items:center;border:1px solid #79796e;margin-top:6px;border-radius:9px;padding:6px 12px;gap:8px}.choice input{width:100%;min-width:0;background:transparent;border:0;color:inherit;font:bold 22px Arial;padding:5px 0}.choice:focus-within{outline:3px solid #3664ad}.choice input:focus{outline:0}.amount{font-size:clamp(24px,3.3vw,38px);overflow-wrap:anywhere}.line{padding:10px 0}.fine{margin-block:12px}.start{padding:14px}#bad{color:#922817;font-size:14px}#bad:empty{display:none}#mode:empty{display:none}fieldset:disabled{opacity:.75}fieldset:disabled button{cursor:default}
+#net{margin-top:22px;max-width:30em;text-align:left}
+#net summary{font-size:15px;cursor:pointer;padding:12px 0}
+#net .line{gap:12px;font-size:14px}
+#net .fine{font-size:13px;line-height:1.55}
+#net a{font-weight:bold;text-decoration:underline}
+#donateTest{display:inline-block;margin-top:12px;font-weight:700;text-decoration:underline;font-size:15px}
+.ticket{border-radius:5px;border-top:4px solid var(--moss)}
+.test .ticket .choices button,.test .ticket .choice{border-radius:3px}
+#mode{padding-left:12px;border-left:3px solid var(--rust)}
+@media(max-width:800px){.test{padding-top:32px;gap:28px}.test h1{font-size:clamp(38px,8vw,48px)!important;margin:12px 0}.test .back{margin-top:8px}}
 </style></head>
 <body><header><div class="wrap mast"><a class="brand" aria-label="The $1 Global Experiment" href="/"><svg viewBox="0 0 54 48" width="50" height="45" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <path fill="#C66328" d="M13 22a14 14 0 0 1 28 0Z"/>
@@ -167,7 +177,15 @@ fieldset{border:none;padding:0;margin:18px 0 4px;min-width:0}legend,label{font-s
 <span>One Dollar<small>Global Experiment</small></span></a><button id="lang">Tiếng Việt</button></div></header><main class="wrap pad test"><section><div class="tag">PayPal Sandbox &nbsp; / &nbsp; <span data-vi="Bản thử">Test only</span></div>
 <h1 data-vi="Thử giao dịch<br><em>mô phỏng.</em>">Test a<br><em>payment.</em></h1>
 <p data-vi="Công cụ kỹ thuật riêng biệt với chiến dịch 100 suất cơm. Số tiền chỉ để thử nghiệm, không chuyển tiền hay ghi nhận đóng góp.">This developer sandbox is separate from The First 100 Meals. You can test a one-time amount. No money moves and no donation is recorded.</p>
-<a id="back" class="back" href="/#plan" data-vi="← Về kế hoạch 100 suất cơm">← Back to the campaign</a></section>
+<details id="net"><summary data-vi="Ước tính thực nhận tại Việt Nam">Estimate proceeds in Vietnam</summary>
+<p class="fine" data-vi="Minh họa cho tài khoản Việt Nam nhận USD từ nước ngoài. Chưa trừ phí đổi tiền và rút tiền. Số thực nhận tùy hợp đồng và biểu phí áp dụng.">Estimate for a Vietnam account receiving USD from abroad, before conversion or withdrawal. Actual proceeds depend on the applicable rate.</p>
+<div class="line"><span data-vi="Thông thường · 4,4% + 0,30 USD">Standard · 4.4% + $0.30</span><strong id="netStandard"></strong></div>
+<div class="line"><span data-vi="Khoản nhỏ · 6% + 0,05 USD">Micropayments · 6% + $0.05</span><strong id="netMicro"></strong></div>
+<p class="fine" data-vi="Mức phí khoản nhỏ cần PayPal duyệt và áp dụng cho toàn bộ giao dịch thương mại nhận vào tài khoản. Dấu gạch chỉ khoản không đủ bù phí theo giả định.">Micropayments require approval and apply to all commercial payments received by that account. A dash means the modelled fee exceeds the amount.</p>
+<p class="fine"><a href="https://www.paypal.com/vn/business/paypal-business-fees?locale.x=en_VN" target="_blank" rel="noopener noreferrer" data-vi="Biểu phí PayPal Việt Nam ↗">PayPal Vietnam rates ↗</a></p>
+</details>
+<a id="donateTest" href="/give" data-vi="Thử nút PayPal Donate riêng →">Try your PayPal Donate button →</a><br>
+<a id="back"  class="back" href="/#plan" data-vi="← Về kế hoạch 100 suất cơm">← Back to the campaign</a></section>
 <section class="ticket" aria-label="PayPal Sandbox"><small data-vi="Phiếu thử nghiệm">Test receipt</small>
 <fieldset id="picker"><legend data-vi="Chọn số tiền thử">Choose a test amount</legend>
 <div class="choices"><button type="button" data-usd="1" aria-pressed="true">$1</button><button type="button" data-usd="3" aria-pressed="false">$3</button><button type="button" data-usd="5" aria-pressed="false">$5</button><button type="button" data-usd="10" aria-pressed="false">$10</button></div>

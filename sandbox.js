@@ -17,6 +17,11 @@ function readAmount(){
 function updateAmount(){
  if(!locked)cents=readAmount();
  amount=Math.floor(cents/100)+'.'+String(cents%100).padStart(2,'0');
+ const net=(bps,fixed)=>{
+  const left=cents-fixed-Math.floor((cents*bps+5000)/10000);
+  return cents&&left>=0?'$'+(left/100).toFixed(2):'—';
+ };
+ $('netStandard').textContent=net(440,30);$('netMicro').textContent=net(600,5);
  $('total').textContent=cents?'$'+amount:'—';
  $('bad').textContent=cents?'':vi?'Nhập từ 0,01 đến 999999,99 USD, tối đa 2 số thập phân.':'Enter USD 0.01 to 999999.99 with at most two decimals.';
  $('custom').setAttribute('aria-invalid',String(!cents));
@@ -27,7 +32,7 @@ choices.forEach(b=>b.onclick=()=>{if(!locked){$('custom').value=b.dataset.usd;up
 $('custom').oninput=updateAmount;
 const messages={
  shared:['Shared PayPal demo. No merchant account linked.','Bản thử chung của PayPal. Chưa liên kết tài khoản nhận tiền.'],
- merchant:['Merchant sandbox connected. Test funds only.','Đã cấu hình Sandbox riêng. Chỉ dùng tiền thử nghiệm.'],
+ merchant:['Merchant Sandbox configured. Test funds only.','Đã cấu hình Sandbox riêng. Chỉ dùng tiền thử nghiệm.'],
  load:['Connecting to PayPal Sandbox…','Đang kết nối PayPal Sandbox…'],
  ready:['Select PayPal to try the USD {amount} checkout.','Chọn PayPal để thử thanh toán {amount} USD.'],
  started:['Complete the test in the PayPal Sandbox window.','Tiếp tục trong cửa sổ PayPal Sandbox.'],
@@ -40,6 +45,7 @@ const messages={
 };
 function redraw(){
  updateAmount();
+ $('donateTest').href=vi?'/give?lang=vi':'/give';
  $('back').href=vi?'/?lang=vi#plan':'/#plan';
  document.documentElement.lang=vi?'vi':'en';$('lang').textContent=vi?'English':'Tiếng Việt';
  fields.forEach(e=>e.innerHTML=e.dataset[vi?'vi':'en']);
@@ -108,7 +114,7 @@ $('start').onclick=async()=>{
      finish('success')
     }catch{finish('error')}finally{pending=false}
    },
-   onCancel:()=>finish('cancel'),onError:()=>finish('error')
+   onCancel:()=>{if(state!=='confirm')finish('cancel')},onError:()=>{if(state!=='confirm')finish('error')}
   });
   if(!button.isEligible())throw Error('unavailable');
   $('buttons').hidden=false;$('start').hidden=true;
