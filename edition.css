@@ -95,6 +95,9 @@ footer :focus-visible{outline-color:var(--gold)}
 .kitTools .switcher button{padding-inline:5px;flex:1}
 .kitTools .cta{width:100%;margin-top:7px;gap:14px;padding-inline:10px}
 .kitTools .caption{margin:9px 0 18px;text-align:center}
+.kitTools .textlink{display:flex;width:max-content;max-width:100%;min-height:40px}
+#kitchenPDF{margin:0 0 8px}
+@media print{#kitchenPDF{display:none!important}}
 #socialText,#publicURL{resize:vertical;border:1px solid #91a199;background:white;color:var(--ink);display:block;width:100%;padding:12px;border-radius:3px;line-height:1.45}
 #socialText{margin-bottom:8px;overflow-wrap:anywhere;font-size:15px}
 #media details{margin-top:17px}

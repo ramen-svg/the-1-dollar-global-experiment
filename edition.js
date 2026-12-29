@@ -30,6 +30,7 @@
     byId('artInfo').textContent='JPG · 1080 × '+art.height+' px';
     byId('artInfo').lang=language;
     download('artSave',name,'one-dollar-'+name);
+    download('kitBrief','kitchen-'+language+'.pdf','one-dollar-kitchen-'+language+'.pdf');
     byId('socialText').value=messages[language]+'\n\n'+destination(language);
     byId('socialText').lang=language;
     byId('socialNotice').textContent='';
@@ -114,6 +115,8 @@
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',schedule);
   const refresh=()=>{
+    const uiLang=isVi()?'vi':'en';
+    download('kitchenPDF','kitchen-'+uiLang+'.pdf','one-dollar-kitchen-'+uiLang+'.pdf');
     nav.setAttribute('aria-label',tr('Main navigation','Điều hướng chính'));
     byId('menu').setAttribute('aria-label',tr('Menu','Trình đơn'));
     schedule();

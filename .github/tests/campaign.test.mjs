@@ -183,6 +183,9 @@ test('press assets follow format and locale, use a public link and require expli
  assert.equal(n.artSave.href,'/press/post-vi.jpg');assert.equal(n.artPreview.height,1350);
  for(const lang of ['en','vi']){
    (lang==='en'?n.artEn:n.artVi).onclick();
+   assert.equal(n.kitBrief.href,'/press/kitchen-'+lang+'.pdf');
+   assert.equal(n.kitchenPDF.href,'/press/kitchen-vi.pdf');
+   assert.equal(readFileSync(new URL('../..'+n.kitBrief.href,import.meta.url)).toString('ascii',0,5),'%PDF-');
    for(const story of [true,false]){
      (story?n.storyArt:n.feed).onclick();
      const expected='/press/'+(story?'story':'post')+'-'+lang+'.jpg';
