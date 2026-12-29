@@ -255,6 +255,66 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 }
 @media(max-width:365px){#album .dialogtop b{max-width:84px}}
 @media(prefers-reduced-motion:reduce){.photoOpen picture svg{transition:none}}
+/* A full portrait and a contact sheet, with uncropped originals in the reader. */
+#highlands{padding-block:clamp(40px,5vw,80px);border-bottom:1px solid var(--line)}
+.hillGrid{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,56fr);grid-template-rows:auto auto auto;align-content:center;column-gap:6%;row-gap:26px}
+.hillGrid>*{min-width:0}
+.hillLead{grid-column:1;grid-row:1 / 4;align-self:center}
+.hillIntro{align-self:end}
+.hillIntro h2{font-size:clamp(40px,4.65vw,73px);line-height:1.08;margin:14px 0 18px}
+.hillIntro .dash{background:var(--rust)}
+.hillIntro .lead{font:400 clamp(19px,1.65vw,26px)/1.45 var(--display);max-width:44ch;text-wrap:pretty;letter-spacing:-.018em}
+.hillIntro .caption{margin-top:15px;max-width:67ch}
+.hillLead .photoOpen{position:relative;border-radius:3px;overflow:hidden}
+.hillLead .photoOpen picture{aspect-ratio:667/1000}
+.hillLead .photoOpen .eyebrow,.hillLead .photoOpen .photoTitle{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.hillLead .photoBy{justify-content:space-between;gap:5px 8px}
+.hillRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.2vw,23px);align-self:center}
+.hillRow figure{min-width:0}
+.hillRow picture{display:flex;align-items:center;aspect-ratio:1.5;background:#eeece3}
+.hillRow img{height:100%;object-fit:contain}
+.hillRow .photoOpen picture svg{height:29px;width:29px;padding:7px;bottom:7px;right:7px}
+.hillRow .photoOpen .eyebrow{font-size:10px;margin:12px 0 4px;letter-spacing:.07em}
+.hillRow .photoTitle{font-size:clamp(19px,1.55vw,24px);letter-spacing:-.03em}
+.hillRow .photoBy{font-size:11px;gap:0 6px}
+.hillEnd{align-self:start;border-top:1px solid var(--line);padding-top:22px}
+.hillEnd .actions{margin:0 0 14px;gap:14px 25px}
+.hillEnd .note{max-width:78ch}
+.hillEnd .textlink{min-height:44px}
+#album:has(.tall){width:min(972px,95vw)}
+#album:has(.tall) .albumSpread{grid-template-columns:minmax(0,1fr) minmax(320px,1fr)}
+#albumPhoto.tall{height:min(73dvh,700px)}
+#memoryLink .arrow{color:var(--rust)}
+#share .postcardChoices{display:inline-flex;margin:0 0 18px;border-bottom:1px solid #fff5;gap:20px;max-width:100%}
+.postcardChoices button{min-height:44px;font-size:14px;padding:8px 0;font-weight:700;border-bottom:2px solid transparent}
+.postcardChoices [aria-pressed=true]{color:var(--gold);border-bottom-color:var(--gold)}
+#share .postcardChoices button:focus-visible{outline-color:var(--gold)}
+@media(min-width:721px) and (max-width:1050px){
+ .hillGrid{column-gap:4%;row-gap:18px;grid-template-columns:38fr 58fr}
+ .hillLead{align-self:start}.hillIntro{align-self:start}
+ .hillRow .photoBy{display:block}.hillRow .photoBy a{display:block}
+ .hillEnd .cta{padding-inline:14px}.hillEnd .actions{gap:9px 15px}
+}
+@media(min-width:721px) and (max-width:900px){
+ .hillLead{grid-row:1/3}.hillEnd{grid-column:1/3}
+ .hillIntro .lead{font-size:18px}.hillRow .photoTitle{font-size:17px}
+ .hillRow .photoOpen .eyebrow{letter-spacing:0;font-size:9px}
+}
+@media(max-width:720px){
+ .hillGrid{display:flex;flex-direction:column;gap:20px}
+ .hillLead{order:1;width:min(100%,415px)}
+ .hillIntro{order:0;align-self:stretch}
+ .hillIntro h2{font-size:clamp(37px,8.5vw,55px);margin:9px 0 13px}
+ .hillIntro .lead{font-size:18px}.hillIntro .caption{font-size:13px;margin-top:11px}
+ .hillRow{order:2;width:100%;gap:10px}
+ .hillRow .photoOpen .eyebrow{font-size:9px;letter-spacing:0}
+ .hillRow .photoOpen picture svg{display:none}
+ .hillRow .photoTitle{font-size:clamp(16px,4.6vw,21px)}
+ .hillRow .photoBy{font-size:10px}.hillRow .photoBy a{display:block}
+ .hillEnd{order:3;width:100%}.hillEnd .actions{gap:7px 17px}
+ .hillEnd .cta{padding:13px 15px}.hillEnd .textlink,.hillEnd .cta{font-size:13px}
+ #albumPhoto.tall{height:min(57dvh,132vw)}
+}
 </style>
 </head>
 <body id="top">
@@ -268,7 +328,7 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <span>One Dollar<small>Global Experiment</small></span></a>
 <nav id="nav" aria-label="Main">
 <a href="#join" class="mobileJoin" data-v="Tham gia">Get involved</a>
-<a href="#stories" data-v="Chuyện ảnh">Photo essay</a>
+<a href="#highlands" data-v="Chuyện ảnh">Photo essays</a>
 <a href="#plan" data-v="Kế hoạch">The plan</a>
 <a href="#record" data-v="Minh bạch">Transparency</a>
 <a href="#share" data-v="Bưu thiếp">Postcards</a>
@@ -301,6 +361,56 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <span data-v="Chưa có đối tác xác nhận. Dự án chưa nhận tiền.">No kitchen confirmed yet. Donations are closed.</span>
 <a href="#record"><span data-v="Xem tình trạng">View status</span> <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
 </div></div>
+<section id="highlands" class="wrap" aria-labelledby="hillHeading">
+<div class="hillGrid">
+<div class="hillLead"><figure>
+<button type="button" class="photoOpen" aria-haspopup="dialog" aria-controls="album">
+<picture><img src="/album-play.webp" alt="Two children play with mud beside a path overlooking terraced fields and misty hills in Sa Pa." data-alt-vi="Hai em nhỏ ngồi chơi với bùn bên lối đi, phía xa là ruộng bậc thang và núi mờ sương ở Sa Pa." width="667" height="1000" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></picture>
+<span class="eyebrow">Sa Pa · 2018</span>
+<span class="photoTitle" data-v="Trò chơi ven đường">A game by the roadside</span></button>
+<figcaption class="photoBy"><span>Sa Pa · 2018</span><a href="https://commons.wikimedia.org/wiki/File:Hamoung_Sapa_Children.jpg" target="_blank" rel="noopener noreferrer">© MoriCher ↗</a><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0</a></figcaption>
+<p hidden class="frameNote" data-v="Mây còn vướng trên sườn núi. Ngay bên lối đi, hai em nhỏ ngồi sát nhau, mải mê với một nắm bùn. MoriCher ghi lại khoảnh khắc này vào tháng 9 năm 2018.">Clouds hang low over the hills. Beside the path, two children sit close together, absorbed in a handful of mud. MoriCher took this photograph in September 2018.</p>
+<p hidden class="frameAsk" data-v="Hồi nhỏ, khi đang mải chơi, bạn nghe ai gọi về ăn cơm?">When you were little and lost in a game, whose voice called you in for lunch?</p>
+</figure></div>
+<div class="hillIntro">
+<p class="eyebrow"><span class="dash"></span><span data-v="Chuyện ảnh &nbsp; / &nbsp; Lào Cai">Photo essay &nbsp; / &nbsp; Lào Cai</span></p>
+<h2 id="hillHeading" data-v="Tuổi thơ ở Sa Pa">Childhood in Sa Pa</h2>
+<p class="lead" data-v="Hai đứa trẻ mải chơi bên đường. Nhìn bức ảnh này, bạn có nhớ tiếng ai gọi mình về ăn cơm?">Two children are lost in a game by the roadside. Can you still hear the voice that called you home for lunch?</p>
+<p class="caption" data-v="Bốn ảnh tư liệu chụp năm 2002 và 2018, trước khi có dự án. Địa điểm và người nhận cơm vẫn chưa được xác nhận.">Four archive photographs from 2002 and 2018. The children pictured have no confirmed connection to this project.</p>
+</div>
+<div class="hillRow"><figure>
+<button type="button" class="photoOpen" aria-haspopup="dialog" aria-controls="album">
+<picture><source srcset="/album-morning-sm.webp" type="image/webp"><img src="/album-morning.webp" alt="Rows of schoolchildren exercise in the early morning in Sa Pa’s main square." data-alt-vi="Các hàng học sinh tập thể dục buổi sáng trên khoảng sân rộng ở Sa Pa." width="1000" height="660" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></picture>
+<span class="eyebrow">Sa Pa · 2002</span>
+<span class="photoTitle" data-v="Giữa sân">In the square</span></button>
+<figcaption class="photoBy"><a href="https://commons.wikimedia.org/wiki/File:Sapa_main_square_morning_1.jpg" target="_blank" rel="noopener noreferrer">© Till Niermann ↗</a><a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 3.0</a></figcaption>
+<p hidden class="frameNote" data-v="Trên khoảng sân rộng ở Sa Pa, học sinh đứng thành từng hàng tập thể dục buổi sáng. Bức ảnh của Till Niermann được chụp vào tháng 10 năm 2002.">Schoolchildren line up for morning exercises in Sa Pa’s main square. Till Niermann caught this moment in October 2002.</p>
+<p hidden class="frameAsk" data-v="Tan học, bạn thường mong có món gì chờ sẵn trên bàn?">What dish did you hope would be on the table when you got home from school?</p>
+</figure>
+<figure>
+<button type="button" class="photoOpen" aria-haspopup="dialog" aria-controls="album">
+<picture><source srcset="/album-shade-sm.webp" type="image/webp"><img src="/album-shade.webp" alt="Two umbrellas stand out among the buffalo and green brush in Sa Pa." data-alt-vi="Hai chiếc ô giữa bãi cỏ xanh và đàn trâu ở Sa Pa." width="1000" height="666" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></picture>
+<span class="eyebrow">Sa Pa · 2018</span>
+<span class="photoTitle" data-v="Dưới tán ô">Under cover</span></button>
+<figcaption class="photoBy"><a href="https://commons.wikimedia.org/wiki/File:Hamoung_Sapa_shepherd.jpg" target="_blank" rel="noopener noreferrer">© MoriCher ↗</a><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0</a></figcaption>
+<p hidden class="frameNote" data-v="Bên trái khung hình, một chiếc ô tím gần như khuất sau bụi cây. Xa hơn, một chiếc ô khác nhô lên giữa đàn trâu.">A purple umbrella almost disappears behind the shrubs on the left. A second umbrella rises above the buffalo further up the slope.</p>
+<p hidden class="frameAsk" data-v="Vào những ngày mưa, nhà bạn thường nấu món gì?">What did your family cook on rainy days?</p>
+</figure>
+<figure>
+<button type="button" class="photoOpen" aria-haspopup="dialog" aria-controls="album">
+<picture><source srcset="/album-path-sm.webp" type="image/webp"><img src="/album-path.webp" alt="A mother and her daughters walk a narrow path between green rice terraces near Sa Pa." data-alt-vi="Một người mẹ và các con gái đi trên lối nhỏ giữa ruộng lúa xanh ở Sa Pa." width="1000" height="750" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></picture>
+<span class="eyebrow">Sa Pa · 2018</span>
+<span class="photoTitle" data-v="Lối qua ruộng">Between fields</span></button>
+<figcaption class="photoBy"><a href="https://commons.wikimedia.org/wiki/File:Rice_terraces_in_Sa_Pa_11.jpg" target="_blank" rel="noopener noreferrer">© Christophe95 ↗</a><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0</a></figcaption>
+<p hidden class="frameNote" data-v="Tháng 8 năm 2018, Christophe95 chụp một người mẹ và các con gái trên đường giữa Sa Pa và Tả Phìn. Nhìn kỹ mới thấy lối đi nhỏ khuất giữa những thửa ruộng.">In August 2018, Christophe95 photographed a mother and her daughters between Sa Pa and Tả Phìn. A narrow footpath almost disappears among the rice terraces.</p>
+<p hidden class="frameAsk" data-v="Nếu hôm nay được về ăn cơm nhà, bạn muốn ngồi cạnh ai?">If you could go home for lunch today, who would you sit beside?</p>
+</figure></div>
+<div class="hillEnd"><div class="actions">
+<button id="viewHills" type="button" aria-haspopup="dialog" class="cta"><span data-v="Xem cả 4 ảnh">View all 4 photos</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+<a class="textlink" id="memoryLink" href="#share"><span data-v="Viết bưu thiếp tuổi thơ">Write a childhood postcard</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
+</div>
+<p class="note" data-v="Ảnh từ Wikimedia Commons, giữ nguyên khung hình và chuyển sang WebP. Nhấn tên tác giả để xem ảnh gốc.">Full frames from Wikimedia Commons, converted to WebP. Select a photographer’s name to see the original.</p>
+</div></div></section>
 <section id="stories" class="wrap" aria-labelledby="essayTitle">
 <div class="essayIntro">
 <div><p class="eyebrow" data-v="Chuyện ảnh &nbsp; / &nbsp; Việt Nam">Photo essay &nbsp; / &nbsp; Vietnam</p>
@@ -403,8 +513,9 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 </section>
 <section id="share"><div class="wrap pad split"><div>
 <p class="eyebrow" data-v="Bưu thiếp từ khắp thế giới">Postcards from around the world</p>
-<h2 data-v="Một đô ở chỗ bạn.">A dollar where you live.</h2>
-<label class="labelText" for="answer" data-v="Ở chỗ mình, 1 USD mua được khoảng…">Around here, $1 buys about…</label>
+<div class="postcardChoices"><button id="dollarChoice" type="button" aria-pressed="true" data-v="Một đô la">One dollar</button><button id="memoryChoice" type="button" aria-pressed="false" data-v="Bữa cơm tuổi thơ">Childhood meals</button></div>
+<h2 id="postcardTitle">A dollar where you live.</h2>
+<label class="labelText" for="answer" id="postcardLead">Around here, $1 buys about…</label>
 <input id="answer" maxlength="52" placeholder="a cup of tea" autocomplete="off" dir="auto" aria-describedby="privacy">
 <p class="caption" id="privacy" data-v="Câu trả lời được tạo trên thiết bị này. Đừng ghi tên, địa chỉ hoặc thông tin riêng tư. Bạn chọn người nhận.">Your answer stays on this device until you share it. Leave out names and addresses. You choose the recipient.</p>
 <div class="actions"><button class="cta gold" id="shareBtn" data-v="Gửi bưu thiếp">Send postcard</button><button class="copy" id="caption" data-v="Chép lời mời">Copy invite</button><button class="inline" id="saveCard" data-v="Tải ảnh PNG ↓">Save PNG ↓</button></div>
@@ -443,7 +554,7 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <h2 id="albumTitle" aria-live="polite" aria-atomic="true"></h2>
 <p id="albumCaption"></p>
 <div class="albumQuestion">
-<p class="eyebrow" data-v="Câu hỏi gửi bếp ăn">A question for the kitchen</p>
+<p id="albumContext" class="eyebrow" data-v="Câu hỏi gửi bếp ăn">A question for the kitchen</p>
 <p id="albumAsk"></p></div>
 <div class="photoBy" id="albumBy"></div>
 </div></div>
@@ -569,11 +680,24 @@ $('lang').onclick=()=>{vi=!vi;document.documentElement.lang=vi?'vi':'en';$('lang
  }
 };
 const link=()=>personal||base;
+let memoryMode=params.get('card')==='memory';
+const unsent={meal:'',dollar:''};
+function selectPostcard(memory){
+ if(memory!==memoryMode){
+  unsent[memoryMode?'meal':'dollar']=$('answer').value;
+  memoryMode=memory;
+  $('answer').value=unsent[memory?'meal':'dollar'];
+ }
+ drawCard();
+}
+$('memoryLink').onclick=$('memoryChoice').onclick=()=>selectPostcard(true);
+$('dollarChoice').onclick=()=>selectPostcard(false);
 function postcardLink(){
  const u=new URL(link());
  if(!personal&&location.hostname==='postcards.the-1-dollar-global-experiment.pages.dev'){
   u.searchParams.set('utm_source','share');
   if(vi)u.searchParams.set('lang','vi');
+  if(memoryMode)u.searchParams.set('card','memory');
   u.hash='share';
  }
  return u.href;
@@ -584,22 +708,26 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(link()));
 function drawCard(){
  const input=$('answer'),cv=$('postcard');
  const answer=input.value.trim().replace(/\s+/gu,' ').replace(/[\u202A-\u202E\u2066-\u2069]/g,'');
- input.placeholder=tr('a cup of tea','một ly trà');
- const q=tr('What can $1 buy where you live?','Ở nơi bạn sống, 1 USD mua được gì?');
- const lead=tr('Around here, $1 buys about','Ở chỗ mình, 1 USD mua được khoảng');
+ input.placeholder=memoryMode?tr('rice with a fried egg','cơm nóng với trứng chiên'):tr('a cup of tea','một ly trà');
+ const q=memoryMode?tr('What dish takes you back?','Món nào gợi bạn nhớ tuổi thơ?'):tr('What can $1 buy where you live?','Ở nơi bạn sống, 1 USD mua được gì?');
+ const lead=memoryMode?tr('Growing up, I loved','Hồi nhỏ, mình mê nhất món'):tr('Around here, $1 buys about','Ở chỗ mình, 1 USD mua được khoảng');
+ $('postcardTitle').textContent=memoryMode?tr('A taste of home.','Một món ăn thời nhỏ.'):tr('A dollar where you live.','Một đô ở chỗ bạn.');
+ $('postcardLead').textContent=lead+'…';
+ $('memoryChoice').setAttribute('aria-pressed',String(memoryMode));
+ $('dollarChoice').setAttribute('aria-pressed',String(!memoryMode));
  const end=/[.!?…。！？]$/u.test(answer)?' ':'. ';
  const msg=(answer?lead+' '+answer+end:'')+q+' '+tr('Wish you were here.','Ước gì bạn ở đây.');
  $('quote').textContent=msg;cv.setAttribute('aria-label',msg);$('manual').hidden=true;$('copyFallback').hidden=true;
  const pen=cv.getContext('2d');
- pen.fillStyle='#faf6e9';pen.fillRect(0,0,1200,960);
- const ink='#173c32',blue='#173c32',red='#97411e';
+ pen.fillStyle=memoryMode?'#f5e7ce':'#faf6e9';pen.fillRect(0,0,1200,960);
+ const ink='#173c32',blue=memoryMode?'#873619':'#173c32',red='#97411e';
  pen.fillStyle=ink;
  pen.fillRect(70,229,1060,3);
  function write(t,x,y,size,color=ink,family='DM, sans-serif',max=1040){
   pen.fillStyle=color;pen.font=(family.startsWith('Editorial')?'':'bold ')+size+'px '+family;pen.fillText(t,x,y,max)
  }
  write('THE $1 GLOBAL EXPERIMENT',70,110,33,ink,'monospace');
- write(tr('POSTCARD    /    01','BƯU THIẾP    /    01'),70,165,27,red,'monospace');
+ write(memoryMode?tr('CHILDHOOD    /    02','TUỔI THƠ    /    02'):tr('POSTCARD    /    01','BƯU THIẾP    /    01'),70,165,27,red,'monospace');
  pen.save();pen.translate(1040,129);pen.strokeStyle=red;pen.lineWidth=3;pen.beginPath();pen.arc(0,0,75,0,Math.PI*2);pen.stroke();pen.textAlign='center';write('$1',0,21,62,red,'Editorial,Georgia,serif');pen.restore();
  const prompt=answer?lead:tr('A question for you','Một câu hỏi dành cho bạn');
  write(prompt,70,334,51,ink,'DM,sans-serif',1040);

@@ -93,7 +93,11 @@ test('archive dialog cycles, supports keyboard and touch, and carries the correc
    return {b,querySelector:s=>s==='button'?b:s==='img'?img:{textContent:s+i},querySelectorAll:()=>[{cloneNode:()=>i}]};
  });
  els.photoStrip.querySelectorAll=()=>frames;
- const document={getElementById:k=>els[k],documentElement:{lang:'vi'},querySelectorAll:()=>[]};
+ const hills=[3,4,5,6].map(i=>{
+   const b=node(),img={...node(),src:'hill'+i,alt:'photo'+i,dataset:{altVi:'ảnh '+i}};
+   return {b,querySelector:s=>s==='button'?b:s==='img'?img:{textContent:s+i},querySelectorAll:()=>[{cloneNode:()=>i}]};
+ });
+ const document={getElementById:k=>els[k],documentElement:{lang:'vi'},querySelectorAll:s=>s==='#highlands figure'?hills:[]};
  vm.runInNewContext(story,{document,window:node(),matchMedia:()=>({matches:false})});
  frames[0].b.onclick();
  assert(els.album.open);assert.equal(els.albumPhoto.alt,'mô tả 0');
@@ -106,4 +110,50 @@ test('archive dialog cycles, supports keyboard and touch, and carries the correc
  assert.equal(els.albumAsk.textContent,'.frameAsk1');
  document.documentElement.lang='en';els.lang.click();
  assert.equal(els.albumPhoto.alt,'alt1');
+
+ els.viewHills.onclick();
+ assert.equal(els.albumCount.textContent,'01 / 04');
+ assert.equal(els.albumContext.textContent,'A question for you');
+ els.album.keydown({key:'End',preventDefault(){}});
+ assert.equal(els.albumPhoto.src,'hill6');
+ assert.equal(els.albumBy.kids[0],6);
+ els.photoNext.onclick();assert.equal(els.albumPhoto.src,'hill3');
+ hills[2].b.onclick();assert.equal(els.albumPhoto.src,'hill5');
+ els.seeAlbum.onclick();assert.equal(els.albumCount.textContent,'01 / 03');
+ assert.equal(els.albumContext.textContent,'A question for the kitchen');
+});
+test('Sa Pa photo essay includes four licensed complete photographs and local previews without location metadata',()=>{
+ const essay=html.split('<section id="highlands"')[1].split('</section>')[0];
+ const frames=Array.from(essay.matchAll(/<figure>([\s\S]*?)<\/figure>/g),m=>m[1]);
+ assert.equal(frames.length,4);
+ for(const frame of frames){
+   assert.match(frame,/alt="[^"]+" data-alt-vi="[^"]+"/);
+   assert.match(frame,/class="frameNote" data-v="[^"]+">[^<]+/);
+   assert.match(frame,/class="frameAsk" data-v="[^"]+">[^<]+/);
+   assert(frame.includes('https://commons.wikimedia.org/wiki/File:'));
+   assert(frame.includes('https://creativecommons.org/licenses/by-sa/'));
+   const files=Array.from(frame.matchAll(/(?:src|srcset)="\/(album-[a-z-]+\.webp)"/g),m=>m[1]);
+   assert(files.length>0);
+   for (const file of files) {
+     const bytes=readFileSync(new URL('../../'+file,import.meta.url));
+     assert.equal(bytes.toString('ascii',8,12),'WEBP');
+     assert(!bytes.includes(Buffer.from('EXIF')));
+     assert(!bytes.includes(Buffer.from('XMP ')));
+     if(file.endsWith('-sm.webp'))assert(bytes.length<60000);
+   }
+ }
+});
+test('switching postcards keeps both drafts independent and never embeds answers in a link',async()=>{
+ const {n,clipboard,calls}=simulate('vi');
+ n.answer.value='cà phê';n.answer.oninput();n.memoryLink.onclick();
+ assert.equal(n.answer.value,'');n.answer.value='cơm gà';n.answer.oninput();
+ assert.match(n.quote.textContent,/Hồi nhỏ, mình mê nhất món cơm gà/);
+ await n.caption.onclick();
+ const url=new URL(clipboard.at(-1).split(' ').at(-1));
+ assert.equal(url.searchParams.get('card'),'memory');
+ assert.deepEqual([...url.searchParams.keys()].sort(),['card','lang','utm_source']);
+ n.dollarChoice.onclick();assert.equal(n.answer.value,'cà phê');
+ n.memoryChoice.onclick();assert.equal(n.answer.value,'cơm gà');
+ n.lang.onclick();assert.match(n.quote.textContent,/Growing up, I loved/);
+ assert.deepEqual(calls,['/api/stats']);
 });
