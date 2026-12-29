@@ -157,3 +157,58 @@ test('switching postcards keeps both drafts independent and never embeds answers
  n.lang.onclick();assert.match(n.quote.textContent,/Growing up, I loved/);
  assert.deepEqual(calls,['/api/stats']);
 });
+
+test('cost comparison applies the one-time expense once per scenario and clears stale totals',()=>{
+ const {n}=simulate('vi');
+ n.qty.value='3'; n.food.value='22 000'; n.pack.value='1200'; n.extras.value='15.000';n.extras.oninput();
+ assert.equal(n.priceTen.textContent,'247.000 ₫');assert.equal(n.priceHundred.textContent,'2.335.000 ₫');
+ assert.equal(n.total.textContent,'84.600 ₫');assert.equal(n.comparison.hidden,false);
+ n.food.value='0';n.food.oninput();assert.equal(n.comparison.hidden,true);
+ assert.equal(n.priceTen.textContent,'');assert.equal(n.priceHundred.textContent,'');
+ n.baseCosts.onclick();assert.match(n.omitted.textContent,/hộp/);
+});
+function edition(lang='en',hash=''){
+ const nodes={},clipboard=[],events={};
+ for(const [,id] of html.matchAll(/ id="([^"]+)"/g)){
+  nodes[id]={value:'',hidden:false,open:false,addEventListener(){},setAttribute(k,v){this[k]=v},querySelectorAll(){return[]},scrollIntoView(){},focus(){},select(){this.selected=true}};
+ }
+ const document={documentElement:{lang},getElementById:id=>nodes[id]};
+ const location=new URL('https://postcards.the-1-dollar-global-experiment.pages.dev/?ref=12345678&private=unused'+hash);
+ const ctx={document,location,URL,navigator:{clipboard:{writeText:async text=>clipboard.push(text)}},window:{dispatchEvent(){},addEventListener(e,f){events[e]=f}},requestAnimationFrame(){},Event,history:{replaceState(a,b,next){location.hash=next}}};
+ vm.runInNewContext(readFileSync(new URL('../../edition.js',import.meta.url),'utf8'),ctx);
+ return {n:nodes,clipboard,events,ctx};
+}
+test('press assets follow format and locale, use a public link and require explicit copy',async()=>{
+ const {n,clipboard,ctx}=edition('vi');ctx.prepareEdition('media');
+ assert.equal(n.artSave.href,'/press/post-vi.jpg');assert.equal(n.artPreview.height,1350);
+ for(const lang of ['en','vi']){
+   (lang==='en'?n.artEn:n.artVi).onclick();
+   for(const story of [true,false]){
+     (story?n.storyArt:n.feed).onclick();
+     const expected='/press/'+(story?'story':'post')+'-'+lang+'.jpg';
+     assert.equal(n.artSave.href,expected);
+     assert.equal(n.artPreview.src,expected);
+     assert.equal(n.artPreview.height,story?1920:1350);
+     assert(readFileSync(new URL('../..'+expected,import.meta.url)).length>30000);
+   }
+ }
+ assert.equal(clipboard.length,0);await n.socialCopy.onclick();
+ assert.match(clipboard[0],/lang=vi&utm_source=share#plan/);
+ assert.doesNotMatch(clipboard[0],/12345678|private|unused/);
+ ctx.prepareEdition('forward');assert.equal(n.nativeURL.hidden,true);
+ await n.copyURL.onclick();assert.equal(clipboard[1],'https://postcards.the-1-dollar-global-experiment.pages.dev/?lang=vi&utm_source=share#plan');
+ assert.equal(n.qrSave.href,'/press/code-vi.png');
+ ctx.navigator.clipboard=null;await n.copyURL.onclick();assert(n.publicURL.selected);
+});
+test('linked photo chapters and registration open the correct panel',()=>{
+ const {n,events,ctx}=edition('en','#stories');
+ assert(n.highlands.hidden);assert(!n.stories.hidden);assert.equal(n.showWork['aria-pressed'],'true');
+ n.showHills.onclick();assert(!n.highlands.hidden);assert(n.stories.hidden);assert.equal(ctx.location.hash,'#highlands');
+ n.showWork.onclick();assert(!n.stories.hidden);
+ ctx.location.hash='#participation';events.hashchange();assert(n.participation.open);
+});
+test('the public campaign excludes payment testing links and offers a bilingual kit',()=>{
+ assert(!html.includes('/checkout'));assert(html.includes('data-open="dataPolicy"'));
+ assert(html.includes('data-open="standards"')); assert(html.includes('data-open="media"'));
+ for (const file of ['cover.jpg','code-vi.png','code-en.png','mark.svg'])assert(readFileSync(new URL('../../press/'+file,import.meta.url)).length>300);
+});

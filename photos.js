@@ -97,6 +97,7 @@
   el('stripNext').onclick = () => seek(nearest+1);
   strip.addEventListener('scroll',updateStrip,{passive:true});
   window.addEventListener('resize',updateStrip);
+  window.addEventListener('essayvisible',updateStrip);
   el('lang').addEventListener('click',language);
   language();
   updateStrip();

@@ -6,8 +6,11 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="The First 100 Meals · The $1 Global Experiment">
 <meta property="og:description" content="Can a question about one dollar bring a hundred lunches to the table? Explore our plan in Vietnam. Free to join.">
-<meta property="og:image" content="https://postcards.the-1-dollar-global-experiment.pages.dev/first-meals.webp">
-<meta property="og:image:alt" content="Illustration of a Vietnamese rice lunch. This project is still in planning.">
+<meta property="og:image" content="https://postcards.the-1-dollar-global-experiment.pages.dev/press/cover.jpg">
+<meta property="og:image:alt" content="The first 100 meals. A student-led project seeking a kitchen partner in Vietnam.">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:site_name" content="The $1 Global Experiment">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#faf9f5">
@@ -316,6 +319,7 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
  #albumPhoto.tall{height:min(57dvh,132vw)}
 }
 </style>
+<link rel="stylesheet" href="/edition.css">
 </head>
 <body id="top">
 <a class="skip" href="#campaign" data-v="Đến nội dung">Skip to campaign</a>
@@ -328,13 +332,15 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <span>One Dollar<small>Global Experiment</small></span></a>
 <nav id="nav" aria-label="Main">
 <a href="#join" class="mobileJoin" data-v="Tham gia">Get involved</a>
-<a href="#highlands" data-v="Chuyện ảnh">Photo essays</a>
 <a href="#plan" data-v="Kế hoạch">The plan</a>
-<a href="#record" data-v="Minh bạch">Transparency</a>
+<a href="#record" data-v="Tiến độ">Progress</a>
+<a href="#journal" data-v="Chuyện ảnh">Photo essays</a>
 <a href="#share" data-v="Bưu thiếp">Postcards</a>
-<a href="#faq" data-v="Hỏi đáp">FAQ</a>
+<button data-open="media" data-v="Truyền thông">Press kit</button>
+<a href="#faq" class="compactFAQ" data-v="Hỏi đáp">FAQ</a>
 </nav>
 <div class="utilities">
+<button type="button" id="shareProject" data-open="forward" aria-label="Share project" data-label-vi="Chia sẻ dự án"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M6 10H4v11h16V10h-2"/></svg></button>
 <button id="lang" aria-label="Tiếng Việt">VI</button>
 <a class="cta" href="#join"><span data-v="Tham gia">Get involved</span> <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
 <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><i></i><i></i></button>
@@ -345,11 +351,11 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <img src="/first-meals.webp" fetchpriority="high" alt="" width="1860" height="846">
 <div class="wrap">
 <div class="hero-copy">
-<div class="eyebrow"><span class="dash"></span><span data-v="Chiến dịch 01 &nbsp; / &nbsp; Việt Nam">Campaign 01 &nbsp; / &nbsp; Vietnam</span></div>
+<div class="eyebrow"><span class="dash"></span><span data-v="Việt Nam &nbsp; / &nbsp; Dự án học sinh">Vietnam &nbsp; / &nbsp; Student-led initiative</span></div>
 <h1 id="title" data-v="100 suất cơm<br><em>đầu tiên.</em>">The first<br><em>100 meals.</em></h1>
-<p data-v="Mình là học sinh ở Việt Nam. Mình đang tìm một bếp ăn địa phương để cùng chuẩn bị 100 bữa trưa miễn phí cho những người cần đến.">I’m a student in Vietnam looking for a local kitchen to help serve 100 free lunches to people who need them.</p>
+<p data-v="Mình đang tìm một bếp ăn ở Việt Nam để cùng nấu 100 bữa trưa miễn phí. Mình muốn bắt đầu từ 10 suất, ở nơi bếp thấy cần nhất.">I’m looking for a kitchen in Vietnam to help serve 100 free lunches. Let’s start with ten, wherever the kitchen sees the greatest need.</p>
 <div class="actions">
-<a class="cta gold" href="#plan"><span data-v="Xem kế hoạch">Explore the plan</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
+<button class="cta gold" data-open="kitchen"><span data-v="Mời một bếp ăn">Invite a kitchen</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
 <button class="watch" data-open="film"><span class="play"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path fill="currentColor" d="M1 1L11 7L1 13z"/></svg></span><span data-v="Phim ngắn &nbsp;·&nbsp; 0:15">Watch film &nbsp;·&nbsp; 0:15</span></button>
 </div>
 </div>
@@ -358,9 +364,58 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 </section>
 <div class="ribbon"><div class="wrap">
 <span><i></i><b data-v="Đang chuẩn bị">In planning</b></span>
-<span data-v="Chưa có đối tác xác nhận. Dự án chưa nhận tiền.">No kitchen confirmed yet. Donations are closed.</span>
-<a href="#record"><span data-v="Xem tình trạng">View status</span> <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
+<span data-v="Đang tìm bếp đồng hành. Dự án chưa nhận tiền.">Seeking a kitchen partner. Donations are closed.</span>
+<a href="#record"><span data-v="Xem tiến độ">Track progress</span> <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
 </div></div>
+<section class="wrap pad" id="plan">
+<div class="sectionhead"><div><p class="eyebrow" data-v="Kế hoạch &nbsp; / &nbsp; 01">The plan &nbsp; / &nbsp; 01</p><h2 data-v="Bắt đầu từ mười suất cơm">A first table for ten</h2></div><span class="note" data-v="Hình ảnh minh họa tạo bằng AI">Images are AI illustrations</span></div>
+<div class="grid">
+<button class="feature" data-open="kitchen"><span class="visual v1"></span>
+<span class="eyebrow" data-v="Gửi bếp ăn">For kitchens</span>
+<span class="featureTitle"><span data-v="Tìm một bếp ăn">Find a kitchen</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></span>
+<span class="desc" data-v="Đọc thư ngỏ, đề xuất nơi trao cơm và gửi lại báo giá cho người đã mời bạn.">Read the invitation, suggest a place to serve lunch and prepare a quote for the person who invited you.</span></button>
+<button class="feature" data-open="budget"><span class="visual v2"></span>
+<span class="eyebrow" data-v="Dự toán">Cost planner</span>
+<span class="featureTitle"><span data-v="Chi phí mỗi suất">What would it cost?</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></span>
+<span class="desc" data-v="So sánh chi phí 10 và 100 suất, gồm tiền ăn, hộp đựng và vận chuyển.">Compare the cost of ten lunches with a hundred, including packaging and delivery.</span></button>
+<a class="feature" href="#share"><span class="visual v3"></span>
+<span class="eyebrow" data-v="Câu chuyện của bạn">Your story</span>
+<span class="featureTitle"><span data-v="Gửi một tấm bưu thiếp">Send a postcard</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></span>
+<span class="desc" data-v="Chọn một món ăn thời nhỏ hoặc kể xem một đô la mua được gì ở nơi bạn sống.">Tell a friend about a childhood dish or what one dollar buys where you live.</span></a>
+</div>
+</section>
+<section id="record"><div class="wrap pad"><div class="recordTop">
+<div><p class="eyebrow" data-v="Minh bạch &nbsp; / &nbsp; 02">Progress &nbsp; / &nbsp; 02</p>
+<h2 data-v="Từ dự định đến bữa cơm">From a plan to a plate</h2></div>
+<time datetime="2026-12-29" class="caption" data-v="Cập nhật ngày 29/12/2026">Updated 29 December 2026</time></div>
+<div class="split">
+<div class="roadmap">
+<ol>
+<li class="current"><span>01</span><div><h3 data-v="Tìm bếp đồng hành">Find a kitchen</h3><b data-v="Hiện tại">Now</b>
+<p data-v="Hỏi bếp nơi nào cần cơm, giờ nào phù hợp và chi phí cho 10 phần ăn đầu tiên.">Ask a local kitchen where lunch would help, what time works and what ten portions would cost.</p></div></li>
+<li><span>02</span><div><h3 data-v="Nấu thử 10 suất">Try ten lunches</h3>
+<p data-v="Chỉ hẹn ngày khi có thực đơn, kinh phí và người chịu trách nhiệm trao cơm.">Agree on a menu, funding and who will hand out the food before setting a date.</p></div></li>
+<li><span>03</span><div><h3 data-v="Đối chiếu và công bố">Publish the results</h3>
+<p data-v="Xác nhận số suất thực trao với bếp và công bố chi phí trước khi lên kế hoạch cho đợt tiếp theo.">Confirm the number served with the kitchen and share the costs before planning another batch.</p></div></li>
+</ol>
+<button class="textlink" data-open="budget"><span data-v="So sánh chi phí">Compare estimates</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button></div>
+<div class="record">
+<div class="ledger"><div><span data-v="Suất đã trao có xác nhận">Verified lunches served</span><strong>0 <small data-v="/ 100 suất">/ 100</small></strong></div>
+<div><span data-v="Tiền nhận qua website">Funds received here</span><strong data-v="0 ₫">₫0</strong></div></div>
+<p class="caption" data-v="Chỉ tính suất cơm sau khi bếp xác nhận đã trao. Lượt đăng ký trên web được đếm riêng.">Only lunches confirmed by the kitchen count. Website registrations are separate.</p>
+<dl><div><dt data-v="Bếp đồng hành">Kitchen partner</dt><dd data-v="Đang tìm">Seeking a partner</dd></div>
+<div><dt data-v="Kinh phí">Budget</dt><dd data-v="Chưa có báo giá">Awaiting quotes</dd></div>
+<div><dt data-v="Thời gian và địa điểm">Date and location</dt><dd data-v="Chưa ấn định">To be agreed</dd></div>
+</dl>
+<details><summary data-v="Sau buổi nấu, thông tin nào sẽ được công bố?">What will the report include?</summary><p data-v="Ngày tổ chức, số suất đã nấu và đã trao, chi thực tế theo từng khoản, chứng từ đã che thông tin cá nhân và xác nhận của bếp. Chúng mình sẽ giải thích chênh lệch với dự toán và cách xử lý phần dư nếu có.">The date, portions prepared and served, itemized costs, redacted receipts and the kitchen’s confirmation. We’ll explain differences from the estimate and account for any unused funds.</p></details>
+</div></div></div></section>
+<div id="journal" class="wrap">
+<div class="essayBar">
+<p class="eyebrow" data-v="Chuyện ảnh Việt Nam">Photo essays from Vietnam</p>
+<div class="switcher" id="essaySwitch" hidden>
+<button id="showHills" aria-pressed="true" aria-controls="highlands" data-v="Tuổi thơ">Childhood</button>
+<button id="showWork" aria-pressed="false" aria-controls="stories" data-v="Ngày làm việc">A working day</button>
+</div></div></div>
 <section id="highlands" class="wrap" aria-labelledby="hillHeading">
 <div class="hillGrid">
 <div class="hillLead"><figure>
@@ -455,47 +510,15 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <div class="essayFoot"><p class="note" data-v="Ảnh từ Wikimedia Commons, chuyển sang WebP và giữ nguyên khung hình. Những người trong ảnh không đại diện cho dự án.">Photographs via Wikimedia Commons, converted to WebP in full frame. No project affiliation is implied.</p>
 <button class="textlink" data-open="kitchen"><span data-v="Đọc thư ngỏ gửi bếp ăn">Read the kitchen brief</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button></div>
 </section>
-<section class="wrap pad" id="plan">
-<div class="sectionhead"><h2 data-v="Kế hoạch cho 100 bữa trưa">Inside the campaign</h2><span class="note" data-v="Hình ảnh minh họa tạo bằng AI">Images are AI illustrations</span></div>
-<div class="grid">
-<button class="feature" data-open="kitchen"><span class="visual v1"></span>
-<span class="eyebrow" data-v="Hợp tác">Partnerships</span>
-<span class="featureTitle"><span data-v="Tìm một bếp ăn">Find a kitchen</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></span>
-<span class="desc" data-v="Đọc thư ngỏ dành cho bếp ăn. Bước đầu tiên là xem bếp có thể nấu thử 10 suất hay không.">Read the brief for a local kitchen. Could we try ten lunches together first?</span></button>
-<button class="feature" data-open="budget"><span class="visual v2"></span>
-<span class="eyebrow" data-v="Dự toán">Cost planner</span>
-<span class="featureTitle"><span data-v="Chi phí mỗi suất">What would it cost?</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></span>
-<span class="desc" data-v="Thay giá mỗi suất và cộng các khoản đi kèm để thử tính chi phí cho 10 đến 100 người.">Try different meal prices and delivery costs for a table of ten or a hundred.</span></button>
-<a class="feature" href="#share"><span class="visual v3"></span>
-<span class="eyebrow" data-v="Câu chuyện của bạn">Your story</span>
-<span class="featureTitle"><span data-v="Gửi một tấm bưu thiếp">Send a postcard</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></span>
-<span class="desc" data-v="Ở nơi bạn sống, 1 USD mua được gì? Mời một người bạn ở xa kể cho bạn nghe.">What does a dollar buy near you? Compare notes with a friend across the world.</span></a>
-</div>
-</section>
-<section id="record"><div class="wrap pad split">
-<div><p class="eyebrow" data-v="Minh bạch">Transparency</p>
-<h2 data-v="Từ dự định đến bữa cơm.">From a plan to a plate.</h2>
-<p data-v="100 suất là mục tiêu. Chúng mình sẽ chỉ tính các suất đã trao khi có xác nhận từ bếp. Lượt đăng ký trên web được đếm riêng.">A hundred is the goal. We’ll count lunches only after a kitchen confirms they were handed out. Website sign-ups are counted separately.</p>
-<button class="textlink" data-open="budget"><span data-v="Xem cách tính chi phí">Check the cost assumptions</span> <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
-</div>
-<div class="record">
-<dl>
-<div><dt data-v="Bếp đồng hành">Kitchen partner</dt><dd data-v="Đang tìm">Seeking a partner</dd></div>
-<div><dt data-v="Kinh phí">Budget</dt><dd data-v="Chưa có báo giá">Awaiting quotes</dd></div>
-<div><dt data-v="Thời gian và địa điểm">Date and location</dt><dd data-v="Chưa ấn định">To be agreed</dd></div>
-<div><dt data-v="Suất đã xác nhận trao">Verified meals served</dt><dd data-v="0 trên 100">0 of 100</dd></div>
-<div><dt data-v="Tiền nhận qua trang này">Funds accepted here</dt><dd data-v="0 ₫">₫0</dd></div>
-</dl>
-<details><summary data-v="Sau buổi nấu, thông tin nào sẽ được công bố?">What will the report include?</summary><p data-v="Ngày tổ chức, số suất đã nấu và đã trao, chi thực tế theo từng khoản, chứng từ đã che thông tin cá nhân và xác nhận của bếp. Chúng mình sẽ giải thích chênh lệch với dự toán và cách xử lý phần dư nếu có.">The date, portions prepared and served, itemized costs, redacted receipts and the kitchen’s confirmation. We’ll explain differences from the estimate and account for any unused funds.</p></details>
-</div></div></section>
 <section id="join" class="wrap pad">
 <div class="split">
 <div>
-<p class="eyebrow" data-v="Tham gia miễn phí">Get involved</p>
+<p class="eyebrow" data-v="Tham gia miễn phí">Free to join</p>
 <h2 data-v="Bạn biết ai có thể giúp?">Who comes to mind?</h2>
 <p data-v="Có thể là người đang điều hành bếp cộng đồng gần nhà. Cũng có thể là một người bạn thích kể chuyện về món ăn. Hãy gửi họ lời mời phù hợp.">Maybe it’s the person who runs your neighborhood kitchen. Maybe it’s a friend who tells great stories about food. Pick an invitation for them.</p>
 </div>
 <div class="choices">
+<button data-open="media"><span data-v="Tải bộ truyền thông">Get the press kit</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
 <button data-open="kitchen"><span data-v="Giới thiệu một bếp ăn">Introduce a kitchen</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
 <button data-open="creators"><span data-v="Lời mời cho nhà sáng tạo">Invite a creator</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
 <button data-open="invite"><span data-v="Chia sẻ chiến dịch">Share the campaign</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
@@ -529,14 +552,98 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <h3 data-v="Câu hỏi thường gặp">Common questions</h3>
 <details><summary data-v="Tôi có thể đóng góp tiền không?">Can I send money?</summary><p data-v="Hiện tại dự án chưa nhận tiền. Một đô la là tên thử nghiệm. Trong tương lai, nếu đủ điều kiện, đóng góp sẽ hoàn toàn tự nguyện, với số tiền tùy chọn. Chúng mình sẽ công bố đơn vị tiếp nhận, ngân sách, phí và cách báo cáo trước khi mở.">We aren’t collecting money. One dollar is the name of the experiment. If funding opens, participation will be voluntary and you’ll choose the amount. We’ll first publish the recipient, budget, fees and reporting arrangements.</p></details>
 <details><summary data-v="Ai sẽ nhận các suất cơm?">Who will receive lunch?</summary><p data-v="Chưa có địa điểm hay nhóm người nhận được xác nhận. Bếp địa phương sẽ giúp xác định nhu cầu. Không ai phải chụp ảnh, kể chuyện riêng hoặc đăng ký để nhận cơm.">No group or location is confirmed. We’ll ask a local kitchen where meals are needed. Nobody will have to pose for a photo, share a personal story or register to eat.</p></details>
-<details><summary data-v="Ai đứng sau dự án?">Who runs this?</summary><p data-v="Đây là sáng kiến độc lập do học sinh khởi xướng ở Việt Nam. Chúng mình chưa có đối tác hay người nổi tiếng bảo trợ. Chuyện ảnh dùng ảnh tư liệu có ghi nguồn. Ảnh bìa và phần kế hoạch là minh họa bằng AI. Phim ngắn là hoạt hình.">This is an independent student-led project in Vietnam. No partner or celebrity endorsement has been confirmed. The photo essay uses credited archival photographs. The cover and plan use AI illustrations. The short film is animated.</p></details>
+<details><summary data-v="Ai đứng sau dự án?">Who runs this?</summary><p data-v="Đây là sáng kiến độc lập do học sinh khởi xướng ở Việt Nam. Chưa có bếp hay người nổi tiếng nào xác nhận đồng hành. Chuyện ảnh dùng ảnh tư liệu có ghi nguồn. Ảnh bìa và phần kế hoạch là minh họa bằng AI. Phim ngắn là hoạt hình.">This is an independent student-led project in Vietnam. No partner or celebrity endorsement has been confirmed. The photo essay uses credited archival photographs. The cover and plan use AI illustrations. The short film is animated.</p></details>
 <details><summary data-v="Bưu thiếp có được đăng công khai không?">Will my postcard appear in a public gallery?</summary><p data-v="Không. Trang tạo ảnh trong trình duyệt. Tải ảnh sẽ lưu tệp PNG. Trên thiết bị hỗ trợ, bạn có thể gửi ảnh kèm lời mời qua ứng dụng mình chọn. Một số ứng dụng chỉ giữ ảnh. Bạn có thể chép lời mời riêng để gửi kèm.">No. Your browser makes the image. Save PNG downloads it. On supported devices, you can share the image and invitation with an app you choose. Some apps keep only the image. Use Copy invite to send the link separately.</p></details>
 <details><summary data-v="Một triệu người được tính thế nào?">How do you count a million people?</summary><p data-v="Một triệu là mục tiêu tiếp cận. Chúng mình đếm đăng ký theo cookie. Xóa cookie hoặc đổi thiết bị có thể khiến một người được tính nhiều lần. Nhiều người dùng chung trình duyệt có thể chỉ được tính một lần. Lượt qua lời mời nằm trong tổng số đăng ký.">A million is our reach goal. We count browser registrations using cookies. Clearing cookies or switching devices can count you again. People sharing a browser may count once. Invite registrations are part of the total.</p></details>
 <details><summary data-v="Dữ liệu nào được sử dụng?">What data does joining use?</summary><p data-v="Biểu mẫu không yêu cầu tên hoặc email. Cloudflare Turnstile kiểm tra trình duyệt để hạn chế bot. Khi đăng ký, chúng mình gửi mã xác minh, nguồn truy cập và mã mời nếu có. Liên kết cá nhân giúp ghi nhận lượt giới thiệu. Xóa cookie chỉ xóa mã trên thiết bị.">The form asks for no name or email. Cloudflare Turnstile checks the browser for bots. Joining sends a verification token, a source category and any referral code. A personal link credits referrals. Clearing cookies removes the local ID only.</p><p><a class="inline" href="https://www.cloudflare.com/privacypolicy/" rel="noreferrer">Cloudflare privacy policy ↗</a></p></details>
 </div></section></main>
-<footer><div class="wrap"><b>The $1 Global Experiment</b><span data-v="Tham gia miễn phí · Chưa nhận tiền">Free to join · Donations closed</span><a hidden id="sandboxLink" href="/checkout" data-v="Thử kỹ thuật · PayPal Sandbox">Developer test · PayPal Sandbox</a><a href="#top" data-v="Lên đầu trang ↑">Back to top ↑</a></div></footer>
+<footer><div class="wrap">
+<div class="footGrid">
+<div class="footBrand"><a class="brand" aria-label="The $1 Global Experiment" href="#top"><svg viewBox="0 0 54 48" width="50" height="45" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<path fill="#C66328" d="M13 22a14 14 0 0 1 28 0Z"/>
+<g fill="none" stroke="#C66328" stroke-linecap="round" stroke-width="2.5"><path d="M27 1v3m-11 .3 1.7 2.8m-10 4.5 3.1 1.8M38 4.3 36.3 7m10 4.6-3.1 1.8M3 21h4m40 0h4"/></g>
+<path fill="#173C32" d="M1.8 25.4h50.4C49 36.2 39.5 42 27 42S5 36.2 1.8 25.4ZM17 44h20v3H17z"/>
+</svg>
+<span>One Dollar<small>Global Experiment</small></span></a>
+<p data-v="Dự án độc lập do học sinh khởi xướng tại Việt Nam. Tham gia miễn phí. Hiện chưa nhận tiền.">An independent student project in Vietnam. Free to join. We’re not collecting money.</p></div>
+<div><b data-v="Dự án">Project</b>
+<a href="#plan" data-v="Kế hoạch">The plan</a><a href="#record" data-v="Tiến độ">Progress</a><a href="#journal" data-v="Chuyện ảnh">Photo essays</a>
+<button data-open="film" data-v="Phim ngắn">Short film</button></div>
+<div><b data-v="Đồng hành">Take part</b>
+<button data-open="kitchen" data-v="Dành cho bếp ăn">For kitchens</button>
+<button data-open="media" data-v="Bộ truyền thông">Press kit</button>
+<a href="#share" data-v="Làm bưu thiếp">Make a postcard</a>
+<a href="#participation" data-v="Đăng ký miễn phí">Free registration</a></div>
+<div><b data-v="Thông tin">Information</b>
+<a href="#faq" data-v="Giới thiệu và hỏi đáp">About &amp; FAQ</a>
+<button data-open="standards" data-v="Nguyên tắc hoạt động">Our commitments</button>
+<button data-open="dataPolicy" data-v="Quyền riêng tư">Privacy &amp; cookies</button>
+<button data-open="forward" data-v="Chia sẻ và mã QR">Share &amp; QR code</button></div></div>
+<div class="footBase"><span>The $1 Global Experiment &nbsp; · &nbsp; 2026</span>
+<a href="#top" data-v="Lên đầu trang ↑">Back to top ↑</a></div>
+</div></footer>
 <div id="toast" role="status"></div>
 <div id="copyFallback" hidden><label for="manual" data-v="Sao chép nội dung bên dưới">Copy the text below</label><textarea id="manual" rows="3" readonly hidden></textarea><button id="closeCopy" data-v="Đóng">Close</button></div>
+<dialog id="forward" aria-labelledby="forwardtitle"><div class="dialogtop"><b>The $1 Global Experiment</b><button class="dismiss" aria-label="Close" data-dismiss>×</button></div>
+<div class="content"><p class="eyebrow" data-v="Đường dẫn dự án">Campaign link</p>
+<h2 id="forwardtitle" data-v="Chia sẻ kế hoạch">Pass the plan along</h2>
+<div class="qrLine"><img width="148" height="148" alt="QR" id="projectQR" loading="lazy" src="/press/code-en.png"><div>
+<p data-v="Quét mã để mở kế hoạch trên điện thoại. Đường dẫn này dùng chung, không kèm mã mời cá nhân.">Scan to open the plan on a phone. This public link has no personal referral code.</p>
+<a id="qrSave" href="/press/code-en.png" download="one-dollar-en.png" class="textlink"><span data-v="Tải mã QR">Download QR</span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a></div></div>
+<label class="labelText" for="publicURL" data-v="Liên kết chia sẻ">Public link</label><input id="publicURL" readonly>
+<div class="actions"><button class="cta" id="copyURL" data-v="Chép liên kết">Copy link</button><button id="nativeURL" hidden data-v="Chia sẻ">Share</button></div>
+<div id="shareNotice" role="status"></div></div></dialog>
+<dialog id="media" aria-labelledby="mediatitle"><div class="dialogtop"><b>The $1 Global Experiment</b><button class="dismiss" aria-label="Close" data-dismiss>×</button></div>
+<div class="content"><p class="eyebrow" data-v="Truyền thông & nhà sáng tạo">Press & creators</p>
+<h2 id="mediatitle" data-v="Bộ truyền thông">Campaign kit</h2>
+<div class="kitLayout">
+<div class="artPanel"><img id="artPreview" src="/press/post-en.jpg" loading="lazy" alt="The first 100 meals" width="1080" height="1350"></div>
+<div class="kitTools">
+<div class="switcher" id="ratio"><button id="feed" aria-pressed="true" data-v="Bài đăng">Feed</button><button id="storyArt" aria-pressed="false">Story</button></div>
+<div class="switcher" id="kitLanguages"><button id="artEn" aria-pressed="true" lang="en">English</button><button id="artVi" aria-pressed="false" lang="vi">Tiếng Việt</button></div>
+<a id="artSave" class="cta" href="/press/post-en.jpg" download="one-dollar-post-en.jpg"><span data-v="Tải poster">Download poster</span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+<p id="artInfo" class="caption" aria-live="polite"></p>
+<a href="/press/mark.svg" download="one-dollar-mark.svg" class="textlink"><span data-v="Tải biểu tượng SVG">Get the SVG mark</span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+</div></div>
+<label class="labelText" for="socialText" data-v="Nội dung gợi ý">Suggested caption</label>
+<textarea readonly id="socialText" rows="5"></textarea>
+<button type="button" id="socialCopy" class="textlink"><span data-v="Chép nội dung và liên kết">Copy caption &amp; link</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+<div id="socialNotice" role="status"></div>
+<p class="caption" data-v="Có thể chia sẻ nguyên mẫu để giới thiệu chiến dịch. Giữ mã QR và dòng thông báo chưa nhận tiền. Không thêm thông tin chuyển khoản hay danh xưng đối tác chưa xác nhận.">Share the artwork as supplied. Keep the QR code and funding status visible. Please don’t add payment details or suggest an unconfirmed partnership.</p>
+<details><summary data-v="Ý tưởng video 20 giây">A 20-second video idea</summary>
+<p data-v="0–5 giây · Quay một món ăn bạn yêu thích.">0–5 seconds · Show a favourite local dish.</p>
+<p data-v="5–14 giây · Kể giá bằng nội tệ và một kỷ niệm về món đó.">5–14 seconds · Say what it costs in local currency and share a memory.</p>
+<p data-v="14–20 giây · Hỏi người xem có biết bếp ăn nào ở Việt Nam sẵn lòng nấu thử 10 suất không. Nhắc rõ dự án chưa nhận tiền.">14–20 seconds · Ask who knows a Vietnamese kitchen open to trying ten lunches. Mention that funding is closed.</p></details></div></dialog>
+<dialog id="standards" aria-labelledby="standardstitle">
+<div class="dialogtop"><b>The $1 Global Experiment</b><button class="dismiss" aria-label="Close" data-dismiss>×</button></div>
+<div class="content policy">
+<p class="eyebrow" data-v="Nguyên tắc hoạt động">Our commitments</p>
+<h2 id="standardstitle" data-v="Lời hứa với cộng đồng">What you can expect</h2>
+<h3 data-v="Về tiền đóng góp">Funding</h3>
+<p data-v="Một đô la là tên chiến dịch. Dự án hiện không nhận tiền, không bán vé hay mời đầu tư. Nếu có người đề nghị chuyển tiền thay mặt dự án, vui lòng từ chối.">One dollar is the name of the experiment. We’re not accepting money, selling tickets or offering investments. Please decline any request to transfer funds on our behalf.</p>
+<p data-v="Trước khi cân nhắc nhận tiền, chúng mình sẽ công bố đơn vị tiếp nhận, kế hoạch chi, phí, cách xử lý phần dư và cách báo cáo. Mức đóng góp sẽ do mỗi người tự chọn.">Before accepting funds we would identify the recipient, publish the budget and fees, and explain how any surplus and reporting would work. Any amount would be voluntary.</p>
+<h3 data-v="Khi trao cơm">Serving lunch</h3>
+<p data-v="Không yêu cầu đăng ký, đăng bài hoặc chụp ảnh để nhận cơm. Chỉ tính một suất khi bếp đã xác nhận bàn giao. Chứng từ công bố sẽ che thông tin cá nhân.">Nobody has to register, post or pose for a photo to receive a meal. We count a portion only once the kitchen confirms it was handed out. Public receipts will have personal information removed.</p>
+<h3 data-v="Ảnh và đối tác">Images and partners</h3>
+<p data-v="Ảnh tư liệu có trước dự án. Ảnh do AI tạo được ghi nhãn. Hai bộ ảnh không xác nhận ai nhận cơm hay nơi phát cơm. Chúng mình sẽ xin phép trước khi đăng câu chuyện của người tham gia.">The archives predate this project. AI illustrations are labelled. Neither photo essay identifies recipients or distribution sites. We’ll ask before publishing a participant’s story.</p>
+<p data-v="Dự án chỉ công bố tên bếp ăn, tổ chức hay nhà sáng tạo sau khi họ xác nhận và đồng ý xuất hiện.">We’ll list a kitchen, organization or creator only after they confirm their involvement and agree to be named.</p>
+<a class="textlink" href="#record" data-dismiss data-v="Xem tiến độ →">View progress →</a>
+</div></dialog>
+<dialog id="dataPolicy" aria-labelledby="privacytitle">
+<div class="dialogtop"><b>The $1 Global Experiment</b><button class="dismiss" aria-label="Close" data-dismiss>×</button></div>
+<div class="content policy">
+<p class="eyebrow" data-v="Quyền riêng tư">Privacy &amp; cookies</p>
+<h2 id="privacytitle" data-v="Dữ liệu của bạn">Your data</h2>
+<h3 data-v="Khi dùng các công cụ">Using the tools</h3>
+<p data-v="Bạn không cần đăng ký để xem ảnh, tải poster, làm bưu thiếp hoặc thử tính chi phí. Nội dung bưu thiếp, báo giá và lời mời được xử lý trong trình duyệt. Các công cụ này không gửi bản nháp cho dự án.">Browse the images, download posters, make a postcard or estimate costs without signing up. Postcards, quotes and invitations are prepared in your browser. The tools don’t submit your drafts to the project.</p>
+<p data-v="Khi bạn chọn chia sẻ, ứng dụng nhận có thể lưu nội dung. Đừng ghi tên, địa chỉ hay thông tin riêng của người nhận cơm vào các ô nhập.">When you choose to share, the receiving app may keep the content. Leave names, addresses and recipients’ private details out of the forms.</p>
+<h3 data-v="Đăng ký tự nguyện">Optional registration</h3>
+<p data-v="Biểu mẫu không hỏi tên hay email. Sau khi bạn đồng ý, Cloudflare Turnstile kiểm tra trình duyệt. Khi đăng ký thành công, trình duyệt nhận cookie the1_participant có hiệu lực tối đa 12 tháng.">Registration asks for no name or email. With your consent, Cloudflare Turnstile checks the browser. A successful registration sets a the1_participant cookie for up to 12 months.</p>
+<p data-v="Bảng đăng ký lưu mã định danh, giá trị băm của mã trình duyệt, mã mời, nguồn truy cập, thời gian và mã giới thiệu nếu có. Xóa cookie trong trình duyệt không xóa bản ghi đã lưu và có thể khiến lượt đăng ký bị đếm lại.">The registration table holds an ID, a hashed browser identifier, an invitation code, a source category, a timestamp and a referral code if provided. Clearing the cookie doesn’t erase an existing record and may allow another registration.</p>
+<h3 data-v="Liên kết và dịch vụ">Links and services</h3>
+<p data-v="Liên kết mời riêng có mã để đếm lượt giới thiệu. Mã QR và đường dẫn chia sẻ chung không đính kèm mã mời đó. Nhà cung cấp hạ tầng có thể xử lý dữ liệu kết nối khi bạn tải trang.">Personal invitation links use a referral code. The public share link and QR codes omit it. Our hosting provider may process connection information when you visit.</p>
+<a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" class="textlink" data-v="Quyền riêng tư của Cloudflare ↗">Cloudflare privacy policy ↗</a>
+</div></dialog>
 <dialog id="album" aria-labelledby="albumTitle" aria-describedby="archiveNotice">
 <div class="dialogtop">
 <b data-v="Ảnh tư liệu">Photo archive</b>
@@ -606,6 +713,11 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <label><span data-v="Phí khác cả đợt (₫)">Delivery &amp; extras, total (₫)</span><input id="extras" inputmode="numeric" autocomplete="off" placeholder="—"></label>
 </div>
 <div class="subtotal" aria-live="polite"><span data-v="Tạm tính">Estimated subtotal</span><output class="estimate" id="total"></output><p id="formula"></p><p id="omitted" class="caption"></p></div>
+<div class="compare" id="comparison" hidden>
+<div><span data-v="10 suất">10 lunches</span><b id="priceTen"></b></div>
+<div><span data-v="100 suất">100 lunches</span><b id="priceHundred"></b></div>
+<p class="caption" data-v="Giả định giá mỗi phần giữ nguyên và phí chung chỉ tính một lần cho mỗi phương án.">Assumes a fixed price per lunch and one delivery charge for each scenario.</p>
+</div>
 <div class="actions"><button class="cta" id="target" data-v="Tính cho 100 suất">Try 100 lunches</button><button id="baseCosts" data-v="Đặt lại">Reset</button><button id="printCosts" data-v="In dự toán">Print estimate</button></div>
 <p class="caption" data-v="Thử tính trên thiết bị của bạn. Không tạo đơn hàng, nhận tiền hay thay đổi số liệu dự án.">This calculation stays on your device. It won’t place an order, take payment or change the campaign record.</p>
 </div></dialog>
@@ -854,19 +966,15 @@ $('form').onsubmit=async e=>{e.preventDefault();if(done||busy||mode!=='ready'||!
    busy=false;clearCheck();
    set(error.message==='verification_failed'?'denied':error.message==='registration_not_configured'?'closed':'failed');
  }};
-const sandboxLink=$('sandboxLink');
-if(location.origin==='https://postcards.the-1-dollar-global-experiment.pages.dev'){
- sandboxLink.hidden=false;
- sandboxLink.addEventListener('click',()=>{sandboxLink.href=vi?'/checkout?lang=vi':'/checkout'});
-}
+// Payment testing stays on the dedicated sandbox page.
 const hostedPreview=location.hostname?.endsWith('.the-1-dollar-global-experiment.pages.dev')&&base!==fallback;
 render();if(hostedPreview){
  const target=new URL(fallback);
  if(/^[A-Za-z0-9]{8,12}$/.test(referralCode||''))target.searchParams.set('ref',referralCode);
  if(['youtube','instagram','tiktok','press','partner','share'].includes(source))target.searchParams.set('utm_source',source);
  target.hash='join';
- const a=document.createElement('a');a.href=target.href;a.className='cta';a.dataset.en='Open registration';a.dataset.v='Mở biểu mẫu';a.textContent=a.dataset.en;ui.push(a);
- const info=document.createElement('p');info.className='caption';info.dataset.en='The free form opens on our main preview. You can also share a postcard without registering.';info.dataset.v='Biểu mẫu miễn phí nằm trên bản Preview chính. Bạn có thể chia sẻ bưu thiếp mà không cần đăng ký.';info.textContent=info.dataset.en;ui.push(info);
+ const a=document.createElement('a');a.href=target.href;a.className='cta';a.target='_blank';a.rel='noopener noreferrer';a.dataset.en='Open registration';a.dataset.v='Mở biểu mẫu';a.textContent=a.dataset.en;ui.push(a);
+ const info=document.createElement('p');info.className='caption';info.dataset.en='The separate registration form opens in a new tab. You can keep making postcards here without registering.';info.dataset.v='Biểu mẫu đăng ký riêng mở trong thẻ mới. Trở lại đây để tiếp tục làm bưu thiếp.';info.textContent=info.dataset.en;ui.push(info);
  $('form').replaceChildren(a,info);counts();
 }else if(local){set('offline');const a=document.createElement('a');a.href=fallback+'#join';a.className='inline';a.textContent='Open Preview ↗';$('form').appendChild(a)}else{counts();start()}
 // Planning tools use only this page. Drafts and prices never enter registration.
@@ -904,6 +1012,9 @@ function calc(){
  $('formula').textContent=ok?n+' × '+fmt(food+pack)+(extra?' + '+fmt(extra):''):tr('Enter 1–100 lunches and whole VND amounts below one billion. Food must cost more than zero.','Nhập 1–100 suất và số tiền nguyên đồng dưới một tỷ. Chi phí món ăn phải lớn hơn 0.');
  $('omitted').textContent=ok&&unknown.length?tr('Excludes ','Chưa tính ')+unknown.join(', ')+'.':'';
  $('printCosts').disabled=!ok;
+ $('comparison').hidden=!ok;
+ $('priceTen').textContent=ok?fmt(10*(food+pack)+extra):'';
+ $('priceHundred').textContent=ok?fmt(100*(food+pack)+extra):'';
 }
 for(const k of ['qty','food','pack','extras'])$(k).oninput=calc;
 $('target').onclick=()=>{$('qty').value='100';calc()};
@@ -912,6 +1023,7 @@ $('printCosts').onclick=()=>window.print();
 function openPanel(id){
  const pane=$(id);
  if(id==='budget')calc();
+ if(id==='media'||id==='forward')globalThis.prepareEdition?.(id);
  if(id==='reply')renderReply();
  if(drafts[id]){
   const box=$(id+'Draft');
@@ -1008,7 +1120,7 @@ $('replyCopy').onclick=async()=>{
 };
 function routeTool(){
  const id=location.hash.slice(1);
- if(['reply','budget','kitchen','creators'].includes(id)&&!$(id).open)openPanel(id);
+ if(['reply','budget','kitchen','creators','media','dataPolicy','standards','forward','film','invite'].includes(id)&&!$(id).open)openPanel(id);
 }
 globalThis.addEventListener?.('hashchange',routeTool);
 
@@ -1023,4 +1135,5 @@ if(typeof navigator.share!=='function'){
 })();
 
 </script>
+<script src="/edition.js"></script>
 <script src="/photos.js"></script></body></html>
