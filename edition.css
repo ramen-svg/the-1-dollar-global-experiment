@@ -163,3 +163,11 @@ footer :focus-visible{outline-color:var(--gold)}
  .roadmap li b{display:none}
 }
 @media print{header,#journal,.kitTools,.footBase{display:none!important}}
+#participation #form .caption{max-width:44ch;margin:14px 0 0}
+#participation #form{align-self:center}
+#participation #form a.cta{margin-top:0}
+#useEstimate{margin-top:17px}
+#useEstimate:disabled{opacity:.58;cursor:default}
+#fromKitchen{border-left:3px solid var(--rust);padding:0 0 0 16px;margin:16px 0}
+#fromKitchen p{margin-bottom:6px}
+@media print{#undoCosts{display:none!important}}

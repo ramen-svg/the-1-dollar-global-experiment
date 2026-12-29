@@ -527,7 +527,7 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <div class="split">
 <div><p data-v="Đăng ký trình duyệt giúp đo số lượt tham gia qua lời mời. Bạn có thể bỏ qua bước này để làm bưu thiếp hoặc chia sẻ đường dẫn chung.">Registering your browser helps measure referrals. You can skip this step and still share a postcard or the public link.</p>
 <div class="counts"><div><b id="count">—</b><span data-v="Trình duyệt đã đăng ký">Registered browsers</span></div><div><b id="ref">—</b><span data-v="Qua lời mời">From invitations</span></div></div>
-<p class="caption" id="method"></p><button class="textlink" data-copy id="inviteCopy" data-v="Chép liên kết">Copy link</button>
+<p class="caption" id="method"></p><button class="textlink" data-copy id="inviteCopy" data-v="Chép liên kết chung">Copy public link</button>
 </div>
 <form class="paper" id="form"><noscript>Turn on JavaScript to register. You can still share this page.</noscript><label><input type="checkbox" id="agree" autocomplete="off"><span data-v="Tôi đồng ý lưu cookie chứa mã ngẫu nhiên có chữ ký trong tối đa 12 tháng để tính một lượt đăng ký cho trình duyệt này.">I agree to a cookie that stores a random, signed ID for up to 12 months to count this browser once.</span></label>
 <label class="trap" aria-hidden="true">Leave empty<input type="text" name="website" id="bait" autocomplete="off" tabindex="-1"></label>
@@ -707,7 +707,9 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <div class="content">
 <p class="eyebrow" data-v="Công cụ dự toán · VND">Cost planner · VND</p>
 <h2 id="budgettitle" data-v="Chi phí dự kiến">Estimate a lunch run</h2>
-<p data-v="Mức 20.000 đồng mỗi phần chỉ là giả định để thử tính. Chưa có báo giá hay ngân sách được duyệt. Các khoản để trống chưa được tính.">The sample price of ₫20,000 per lunch is a starting assumption. There’s no confirmed quote or approved budget. Blank costs are excluded.</p>
+<p id="costIntro" data-v="Mức 20.000 đồng mỗi phần chỉ là giả định để thử tính. Chưa có báo giá hay ngân sách được duyệt. Các khoản để trống chưa được tính.">The sample price of ₫20,000 per lunch is a starting assumption. There’s no confirmed quote or approved budget. Blank costs are excluded.</p>
+<div id="fromKitchen" hidden><p data-v="Bảng này dùng số liệu bạn vừa nhập ở phiếu báo giá. Hãy kiểm tra lại đơn giá và phí giao hàng với bếp nếu thay đổi số suất.">Using the amounts you entered on the kitchen form. Check prices and delivery with the kitchen before changing the order size.</p>
+<button class="textlink" id="undoCosts" data-v="Khôi phục dự toán trước">Restore previous estimate</button></div>
 <div class="inputs">
 <label><span data-v="Số suất (1–100)">Lunches (1–100)</span><input id="qty" value="10" inputmode="numeric" autocomplete="off"></label>
 <label><span data-v="Tiền ăn mỗi suất (₫)">Food per lunch (₫)</span><input id="food" value="20000" inputmode="numeric" autocomplete="off"></label>
@@ -747,6 +749,7 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <p class="caption" data-v="Khoản chưa rõ thì để trống. Ghi 0 nếu đã bao gồm hoặc miễn phí. Mọi dữ liệu trong phiếu chỉ ở trên thiết bị này.">Leave unknown costs blank. Use zero if included or free. The form stays on this device.</p>
 <div class="subtotal"><span data-v="Nội dung trả lời">Reply preview</span><output id="replyPreview" aria-live="polite"></output></div>
 <div class="actions"><button id="replyCopy" class="cta" disabled data-v="Chép báo giá">Copy estimate</button><button id="replyReset" data-v="Xóa nội dung">Clear fields</button></div>
+<button type="button" class="textlink" id="useEstimate" disabled data-v="So sánh chi phí 10 và 100 suất →">Compare 10 and 100 lunches →</button>
 <textarea id="manualReply" hidden readonly class="fallback" rows="5" aria-label="Copy / Sao chép"></textarea>
 <div class="resultMsg" id="replyResult" role="status"></div>
 </div></dialog>
@@ -757,6 +760,7 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 'use strict';
 const $=id=>document.getElementById(id),fallback='https://feature-free-participation-s.the-1-dollar-global-experiment.pages.dev/',local=!/^https?:$/.test(location.protocol),base=local?fallback:location.origin+'/',params=new URLSearchParams(location.search);
 const ui=[...document.querySelectorAll('[data-v]')];ui.forEach(e=>e.dataset.en=e.innerHTML);
+let registrationLink=null;
 let latestTotal=0,vi=false,personal='',token='',busy=false,done=false,widget=null,mode='loading',stats=false,toastTimer,siteKey='',attempt=0,code='',scriptNode=null;
 const tr=(a,b)=>vi?b:a;
 const messages={
@@ -785,6 +789,7 @@ function render(){
 }
 function set(m){mode=m;render()}
 $('lang').onclick=()=>{vi=!vi;document.documentElement.lang=vi?'vi':'en';$('lang').textContent=vi?'EN':'VI';$('lang').setAttribute('aria-label',vi?'English':'Tiếng Việt');ui.forEach(e=>e.innerHTML=vi?e.dataset.v:e.dataset.en);const track=document.querySelectorAll("video")[0]?.textTracks?.[0];if(track)track.mode=vi?"showing":"disabled";render();drawCard();
+ if(registrationLink)registrationLink.href=participationURL();
  document.title=tr('The First 100 Meals · The $1 Global Experiment','100 suất cơm đầu tiên · The $1 Global Experiment');
  document.querySelectorAll('.dismiss').forEach(b=>b.setAttribute('aria-label',tr('Close','Đóng')));
  if(globalThis.history?.replaceState){
@@ -818,7 +823,7 @@ function postcardLink(){
 }
 function flash(t){clearTimeout(toastTimer);$('toast').textContent=t;toastTimer=setTimeout(()=>$('toast').textContent='',2600)}
 async function copy(text){try{await navigator.clipboard.writeText(text);$('manual').hidden=true;$('copyFallback').hidden=true;flash(tr('Copied!','Đã sao chép!'))}catch{$('copyFallback').hidden=false;const m=$('manual');m.hidden=false;m.value=text;m.focus();m.select();flash(tr('Select and copy the text below.','Chọn và chép nội dung bên dưới.'))}}
-document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(link()));
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(registrationLink?base+(vi?'?lang=vi':'')+'#participation':link()));
 function drawCard(){
  const input=$('answer'),cv=$('postcard');
  const answer=input.value.trim().replace(/\s+/gu,' ').replace(/[\u202A-\u202E\u2066-\u2069]/g,'');
@@ -970,14 +975,26 @@ $('form').onsubmit=async e=>{e.preventDefault();if(done||busy||mode!=='ready'||!
  }};
 // Payment testing stays on the dedicated sandbox page.
 const hostedPreview=location.hostname?.endsWith('.the-1-dollar-global-experiment.pages.dev')&&base!==fallback;
-render();if(hostedPreview){
- const target=new URL(fallback);
+function participationURL(){
+ const target=new URL('registration',fallback);
+ if(vi)target.searchParams.set('lang','vi');
  if(/^[A-Za-z0-9]{8,12}$/.test(referralCode||''))target.searchParams.set('ref',referralCode);
  if(['youtube','instagram','tiktok','press','partner','share'].includes(source))target.searchParams.set('utm_source',source);
- target.hash='join';
- const a=document.createElement('a');a.href=target.href;a.className='cta';a.target='_blank';a.rel='noopener noreferrer';a.dataset.en='Open registration';a.dataset.v='Mở biểu mẫu';a.textContent=a.dataset.en;ui.push(a);
- const info=document.createElement('p');info.className='caption';info.dataset.en='The separate registration form opens in a new tab. You can keep making postcards here without registering.';info.dataset.v='Biểu mẫu đăng ký riêng mở trong thẻ mới. Trở lại đây để tiếp tục làm bưu thiếp.';info.textContent=info.dataset.en;ui.push(info);
+ return target.href;
+}
+render();if(hostedPreview){
+ const a=registrationLink=document.createElement('a');
+ a.href=participationURL();a.className='cta';a.target='_blank';a.rel='noopener noreferrer';
+ a.dataset.en='Get an invitation link ↗';a.dataset.v='Nhận liên kết mời ↗';a.textContent=a.dataset.en;ui.push(a);
+ const info=document.createElement('p');info.className='caption';
+ info.dataset.en='A new tab will open. We ask for permission to set a cookie. No email or payment is required.';
+ info.dataset.v='Biểu mẫu mở ở thẻ mới và hỏi ý bạn trước khi lưu cookie. Bạn không cần nhập email hay trả tiền.';
+ info.textContent=info.dataset.en;ui.push(info);
  $('form').replaceChildren(a,info);counts();
+ // Refresh only after a visitor has opened the form and returned.
+ let opened=false;
+ a.onclick=()=>{opened=true};
+ globalThis.addEventListener?.('focus',()=>{if(opened){opened=false;counts()}});
 }else if(local){set('offline');const a=document.createElement('a');a.href=fallback+'#join';a.className='inline';a.textContent='Open Preview ↗';$('form').appendChild(a)}else{counts();start()}
 // Planning tools use only this page. Drafts and prices never enter registration.
 const drafts={
@@ -1020,7 +1037,27 @@ function calc(){
 }
 for(const k of ['qty','food','pack','extras'])$(k).oninput=calc;
 $('target').onclick=()=>{$('qty').value='100';calc()};
-$('baseCosts').onclick=()=>{$('qty').value='10';$('food').value='20000';$('pack').value='';$('extras').value='';calc()};
+const costFields=['qty','food','pack','extras'];
+let previousCosts=null;
+function indicateTransfer(on){
+ $('fromKitchen').hidden=!on;
+ $('costIntro').hidden=on;
+ if(!on)previousCosts=null;
+}
+$('useEstimate').onclick=()=>{
+ renderReply();
+ if($('useEstimate').disabled)return;
+ if(previousCosts===null)previousCosts=costFields.map(k=>$(k).value);
+ ['rq','rf','rp','re'].forEach((id,i)=>{$(costFields[i]).value=$(id).value.trim()});
+ indicateTransfer(true);
+ $('reply').close();openPanel('budget');
+};
+$('undoCosts').onclick=()=>{
+ if(!previousCosts)return;
+ costFields.forEach((k,i)=>{$(k).value=previousCosts[i]});
+ indicateTransfer(false);calc();
+};
+$('baseCosts').onclick=()=>{indicateTransfer(false);$('qty').value='10';$('food').value='20000';$('pack').value='';$('extras').value='';calc()};
 $('printCosts').onclick=()=>window.print();
 function openPanel(id){
  const pane=$(id);
@@ -1086,6 +1123,7 @@ function renderReply(){
   return n;
  });
  button.disabled=[q,f,p,e].some(Number.isNaN);
+ $('useEstimate').disabled=button.disabled;
  if(button.disabled){
   preview.textContent=tr('Enter a quantity from 1 to 100 and a positive price per meal. Use whole VND amounts below one billion.','Nhập từ 1 đến 100 suất và giá món ăn lớn hơn 0. Các khoản tiền tính bằng số nguyên đồng dưới một tỷ.');
   return;

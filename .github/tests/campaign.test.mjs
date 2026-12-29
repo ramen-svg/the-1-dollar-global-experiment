@@ -215,3 +215,23 @@ test('the public campaign excludes payment testing links and offers a bilingual 
  assert(html.includes('data-open="standards"')); assert(html.includes('data-open="media"'));
  for (const file of ['cover.jpg','code-vi.png','code-en.png','mark.svg'])assert(readFileSync(new URL('../../press/'+file,import.meta.url)).length>300);
 });
+test('registration opens on the configured origin with the right language and no private fields',async()=>{
+ const {n,calls}=simulate('vi');
+ const link=n.form.children[0];
+ const host='https://feature-free-participation-s.the-1-dollar-global-experiment.pages.dev/registration';
+ assert.equal(link.href,host+'?lang=vi&ref=12345678');
+ assert.equal(link.rel,'noopener noreferrer');assert.equal(link.target,'_blank');
+ n.lang.onclick();assert.equal(link.href,host+'?ref=12345678');
+ assert.deepEqual(calls,['/api/stats']);
+});
+test('kitchen prices can be compared without losing an existing planner draft',()=>{
+ const {n,calls,clipboard}=simulate('vi');
+ n.reply.close=()=>{n.reply.open=false};
+ n.qty.value='14';n.food.value='20000';n.extras.value='30000';n.pack.value='0';
+ n.rq.value='10';n.rf.value='22.000';n.rp.value='';n.re.value='15000';n.mealName.value='Private';
+ n.useEstimate.onclick();assert(n.budget.open);assert.equal(n.priceHundred.textContent,'2.215.000 ₫');
+ assert.match(n.omitted.textContent,/hộp/);assert.equal(n.fromKitchen.hidden,false);
+ n.undoCosts.onclick();assert.equal(n.qty.value,'14');assert.equal(n.total.textContent,'310.000 ₫');
+ n.rf.value='-1';n.useEstimate.onclick();assert(n.useEstimate.disabled);assert.equal(n.qty.value,'14');
+ assert.deepEqual(calls,['/api/stats']);assert.deepEqual(clipboard,[]);
+});
