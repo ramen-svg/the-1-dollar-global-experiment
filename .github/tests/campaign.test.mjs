@@ -66,3 +66,44 @@ test('kitchen can reply to the sender without submitting an estimate or menu',as
  await n.replyCopy.onclick();assert.equal(clipboard.length,1);
  assert.deepEqual(calls,['/api/stats']);
 });
+
+test('every archival photo has a local full frame, bilingual text and a source with a license',()=>{
+ const essay=html.split('<section id="stories"')[1].split('</section>')[0];
+ const frames=Array.from(essay.matchAll(/<figure>([\s\S]*?)<\/figure>/g), m=>m[1]);
+ assert.equal(frames.length,3);
+ for(const frame of frames){
+   const [,file]=frame.match(/src="\/(album-[a-z-]+\.webp)"/);
+   const bytes=readFileSync(new URL('../../'+file,import.meta.url));
+   assert.equal(bytes.toString('ascii',8,12),'WEBP');
+   assert(!bytes.includes(Buffer.from('EXIF')));
+   assert.match(frame,/alt="[^"]+" data-alt-vi="[^"]+"/);
+   assert.match(frame,/class="frameAsk" data-v="[^"]+">[^<]+/);
+   assert.match(frame,/href="https:\/\/commons\.wikimedia\.org\/wiki\/File:[^"]+"/);
+   assert.match(frame,/href="https:\/\/creativecommons\.org\/licenses\/by(-sa)?\/\d\.0\/"/);
+ }
+ assert.match(essay,/predate the project/);
+ assert(!html.includes('The photos are AI illustrations'));
+});
+test('archive dialog cycles, supports keyboard and touch, and carries the correct source',()=>{
+ const story=readFileSync(new URL('../../photos.js',import.meta.url),'utf8');
+ const node=()=>({dataset:{},classList:{toggle(){}},addEventListener(k,cb){this[k]=cb},getAttribute(){return '10'},setAttribute(){},replaceChildren(...kids){this.kids=kids},showModal(){this.open=true}});
+ const els=Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],node()]));
+ const frames=[0,1,2].map(i=>{
+   const b=node(),img={...node(),src:'photo'+i,alt:'alt'+i,dataset:{altVi:'mô tả '+i}};
+   return {b,querySelector:s=>s==='button'?b:s==='img'?img:{textContent:s+i},querySelectorAll:()=>[{cloneNode:()=>i}]};
+ });
+ els.photoStrip.querySelectorAll=()=>frames;
+ const document={getElementById:k=>els[k],documentElement:{lang:'vi'},querySelectorAll:()=>[]};
+ vm.runInNewContext(story,{document,window:node(),matchMedia:()=>({matches:false})});
+ frames[0].b.onclick();
+ assert(els.album.open);assert.equal(els.albumPhoto.alt,'mô tả 0');
+ els.photoPrev.onclick();assert.equal(els.albumPhoto.src,'photo2');
+ assert.equal(els.albumBy.kids[0],2);
+ els.album.keydown({key:'ArrowRight',preventDefault(){}});
+ assert.equal(els.albumCount.textContent,'01 / 03');
+ els.albumPhoto.touchstart({touches:[{clientX:130,clientY:1}]});
+ els.albumPhoto.touchend({touches:[],changedTouches:[{clientX:20,clientY:3}]});
+ assert.equal(els.albumAsk.textContent,'.frameAsk1');
+ document.documentElement.lang='en';els.lang.click();
+ assert.equal(els.albumPhoto.alt,'alt1');
+});

@@ -171,6 +171,87 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 #replyCopy:disabled{cursor:default}
 #previewReply{margin:12px 0 16px}
 #manualReply{margin-top:12px}
+/* The archive strip follows the proportions of the original frames. */
+#stories{padding-block:clamp(40px,4vw,66px);border-bottom:1px solid var(--line)}
+#stories .essayIntro{display:flex;gap:22px;align-items:end;justify-content:space-between;margin-bottom:27px}
+#stories h2{margin:10px 0 14px}
+.essayIntro p:not(.eyebrow){max-width:64ch;font-size:16px;color:var(--muted);text-wrap:pretty}
+.essayIntro .textlink{flex:none;margin-bottom:3px;border-bottom:1px solid;padding:7px 0}
+.frames{display:grid;grid-template-columns:1.5fr .668fr 1.505fr;gap:clamp(13px,1.5vw,25px)}
+.frames figure{min-width:0}
+.photoOpen,.photoOpen picture,.photoOpen img{display:block;width:100%}
+.photoOpen{text-align:left}
+.photoOpen picture{position:relative;isolation:isolate;background:#e9e5dc;border-radius:3px;overflow:hidden}
+.photoOpen img{height:auto}
+.photoOpen picture svg{position:absolute;right:12px;bottom:12px;padding:9px;height:38px;width:38px;background:#0b221ecc;color:white;border-radius:50%;transition:background .18s}
+.photoOpen:hover picture svg,.photoOpen:focus-visible picture svg{background:var(--gold);color:var(--ink)}
+.photoOpen .eyebrow{font-size:10.5px;letter-spacing:.12em;margin:16px 0 6px;display:block}
+.photoTitle{display:block;font:400 clamp(23px,2.1vw,34px)/1.15 var(--display);letter-spacing:-.04em;text-wrap:balance}
+.photoOpen:hover .photoTitle{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.photoBy{margin-top:10px;display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 9px;font-size:12px;color:var(--muted)}
+.photoBy a{text-decoration:underline;text-decoration-color:#5e756d77;text-underline-offset:3px}
+.photoBy a:hover{text-decoration-color:currentColor}
+.essayFoot{display:flex;justify-content:space-between;align-items:center;gap:8px 24px;flex-wrap:wrap;margin-top:26px}
+.essayFoot .note{max-width:80ch}
+.essayFoot button{min-height:40px}
+#album{width:min(1170px,95vw);max-height:94vh;max-height:94dvh;background:#102b25;color:var(--paper)}
+#album .dialogtop{background:#102b25;border-color:#fff3;padding:6px 2.5%;gap:12px}
+#album .dialogtop b{font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+.albumControls{display:flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
+#album .albumControls button{border-radius:50%;height:42px;display:inline-grid;place-items:center;border:1px solid #fff5}
+#album .albumControls button:hover{background:#ffffff20}
+#album :focus-visible{outline-color:var(--gold)}
+#albumCount{color:var(--gold);font-size:13px;white-space:nowrap;margin:0 5px}
+.albumSpread{display:grid;grid-template-columns:minmax(0,1.83fr) minmax(320px,1fr);align-items:center;background:#0a1d18}
+.albumSpread>img{width:100%;height:min(65vh,580px);height:min(65dvh,580px);display:block;object-fit:contain;touch-action:pan-y pinch-zoom}
+.albumText{padding:clamp(24px,3vw,46px);align-self:stretch;display:flex;flex-direction:column;justify-content:center;background:#102b25}
+.albumText .eyebrow,.albumText .photoBy{color:var(--gold)}
+#albumTitle{font-size:clamp(33px,3.1vw,49px);margin-bottom:15px}
+#albumCaption{font-size:15px;line-height:1.6;color:#eeece6}
+.albumQuestion{border-top:1px solid #ffffff40;margin-top:22px;padding-top:22px}
+#albumAsk{font:400 clamp(21px,1.7vw,27px)/1.32 var(--display);letter-spacing:-.02em}
+.albumText .photoBy{margin-top:25px}
+.albumText .photoBy a{text-decoration-color:currentColor}
+#album .note{padding:14px 2.5%;display:block;color:#e2e9e5}
+.mobileFrames{display:none}
+@media(min-width:891px) and (max-width:1150px){nav{gap:16px;font-size:13px}.mast{gap:14px}}
+@media(max-width:900px){
+ .albumSpread{grid-template-columns:minmax(0,1.15fr) minmax(290px,1fr)}
+ .albumText{padding:24px}.photoBy{font-size:11px}
+}
+@media(max-width:720px){
+ #stories .essayIntro{display:block;margin-bottom:18px}
+ #stories h2{font-size:clamp(34px,8.6vw,46px)}
+ .essayIntro p:not(.eyebrow){font-size:15px}
+ .essayIntro .textlink{display:none}
+ .mobileFrames{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+ .mobileFrames button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line)}
+ .mobileFrames button:disabled{opacity:.35;cursor:default}
+ .frames{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:7px 5.5vw;margin:-7px -5.5vw;scroll-padding-inline:5.5vw}
+ .frames::-webkit-scrollbar{display:none}
+ .frames figure{flex:0 0 84vw;scroll-snap-align:center}
+ .frames picture{height:clamp(206px,57vw,350px)}
+ .photoOpen img{height:100%;object-fit:contain}
+ .frames figure:nth-child(2){flex-basis:68vw}
+ .frames figure:nth-child(2) picture{background:#eae7de}
+ .photoTitle{font-size:26px}
+ .photoBy{font-size:12px}
+ .essayFoot{margin-top:20px}
+ .albumSpread{display:block}
+ .albumSpread>img{height:min(42dvh,72vw)}
+ .albumSpread>img.tall{height:49dvh}
+ #album .dialogtop{padding:6px 3%;gap:2px}
+ #album .dialogtop b{font-size:10px;letter-spacing:.05em}
+ .albumControls{gap:2px}#albumCount{font-size:12px}
+ .albumText{padding:22px 6% 13px}
+ .albumText .eyebrow{margin-bottom:10px}
+ #albumTitle{font-size:32px;margin-bottom:10px}
+ .albumQuestion{padding-top:15px;margin-top:15px}
+ .albumText .photoBy{margin-top:15px}
+ #album .note{padding:5px 6% 22px}
+}
+@media(max-width:365px){#album .dialogtop b{max-width:84px}}
+@media(prefers-reduced-motion:reduce){.photoOpen picture svg{transition:none}}
 </style>
 </head>
 <body id="top">
@@ -184,6 +265,7 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <span>One Dollar<small>Global Experiment</small></span></a>
 <nav id="nav" aria-label="Main">
 <a href="#join" class="mobileJoin" data-v="Tham gia">Get involved</a>
+<a href="#stories" data-v="Chuyện ảnh">Photo essay</a>
 <a href="#plan" data-v="Kế hoạch">The plan</a>
 <a href="#record" data-v="Minh bạch">Transparency</a>
 <a href="#share" data-v="Bưu thiếp">Postcards</a>
@@ -216,6 +298,50 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <span data-v="Chưa có đối tác xác nhận. Dự án chưa nhận tiền.">No kitchen confirmed yet. Donations are closed.</span>
 <a href="#record"><span data-v="Xem tình trạng">View status</span> <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
 </div></div>
+<section id="stories" class="wrap" aria-labelledby="essayTitle">
+<div class="essayIntro">
+<div><p class="eyebrow" data-v="Chuyện ảnh &nbsp; / &nbsp; Việt Nam">Photo essay &nbsp; / &nbsp; Vietnam</p>
+<h2 id="essayTitle" data-v="Giữa một ngày làm việc">In the middle of a workday</h2>
+<p data-v="Ba bức ảnh gợi cho mình ba câu hỏi muốn mang đến bếp ăn đầu tiên. Đây là ảnh tư liệu, chụp trước khi có dự án.">Three photographs, three questions to take to our first kitchen. These images come from the archives and predate the project.</p></div>
+<button type="button" class="textlink" id="seeAlbum" aria-haspopup="dialog"><span data-v="Xem bộ ảnh">View photo essay</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+</div>
+<div class="mobileFrames">
+<button type="button" id="stripPrev" aria-label="Previous photo" data-label-vi="Ảnh trước" disabled><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path transform="rotate(180 10 10)" d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+<span class="caption" id="stripCount" aria-live="polite">01 / 03</span>
+<button type="button" id="stripNext" aria-label="Next photo" data-label-vi="Ảnh tiếp theo"><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+</div>
+<div class="frames" id="photoStrip">
+<figure>
+<button type="button" class="photoOpen" aria-haspopup="dialog" aria-controls="album">
+<picture><img src="/album-hanoi.webp" alt="A street vendor sits on a doorstep beside a bicycle loaded with woven baskets." data-alt-vi="Người bán hàng ngồi trên bậc cửa bên chiếc xe đạp chất đầy đồ đan lát." width="960" height="640" decoding="async" loading="lazy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></picture>
+<span class="eyebrow" data-v="Hà Nội · 2010">Hanoi · 2010</span>
+<span class="photoTitle" data-v="Một lát nghỉ chân">A pause in the Old Quarter</span></button>
+<figcaption class="photoBy"><a href="https://commons.wikimedia.org/wiki/File:Street_vendors_in_old_quarter,_Hanoi,_Vietnam.jpg" target="_blank" rel="noopener noreferrer">© yeowatzup ↗</a><a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="license noopener noreferrer">CC BY 2.0</a></figcaption>
+<p hidden class="frameNote" data-v="Đôi dép, cánh cửa gỗ và chiếc xe đạp chở đầy đồ đan lát. Trên một con phố ở Hà Nội, người bán hàng ngồi nghỉ bên bậc cửa.">A pair of sandals, a wooden door and a bicycle stacked high with baskets. On a street in Hanoi’s Old Quarter, a vendor takes a seat.</p>
+<p hidden class="frameAsk" data-v="Nếu chỉ có vài phút nghỉ trưa, người nhận muốn cơm sẵn sàng lúc mấy giờ?">If someone can only stop for a few minutes, when should the rice be ready?</p>
+</figure>
+<figure>
+<button type="button" class="photoOpen" aria-haspopup="dialog" aria-controls="album">
+<picture><img src="/album-dong-van.webp" alt="A woman walks along a road in Đồng Văn carrying woven baskets on her back." data-alt-vi="Một phụ nữ mang những chiếc gùi trên lưng, đi bộ trên đường ở Đồng Văn." width="500" height="749" decoding="async" loading="lazy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></picture>
+<span class="eyebrow" data-v="Đồng Văn · 2023">Đồng Văn · 2023</span>
+<span class="photoTitle" data-v="Dọc đường">On the road</span></button>
+<figcaption class="photoBy"><a href="https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%93ng_V%C4%83n,_Vietnam_-_2.jpg" target="_blank" rel="noopener noreferrer">© Benjamin Smith ↗</a><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0</a></figcaption>
+<p hidden class="frameNote" data-v="Trên đường ở Đồng Văn, một người phụ nữ bước đi với những chiếc gùi trên lưng. Nhìn bức ảnh, mình nghĩ đến quãng đường từ chỗ làm đến bếp ăn.">On a road in Đồng Văn, a woman carries a load of woven baskets. Looking at this photograph, I keep thinking about the distance to a kitchen.</p>
+<p hidden class="frameAsk" data-v="Mình có thể mang cơm đến đâu để mọi người đỡ phải đi thêm một chuyến?">Where could we bring lunch so people wouldn’t have to make an extra trip?</p>
+</figure>
+<figure>
+<button type="button" class="photoOpen" aria-haspopup="dialog" aria-controls="album">
+<picture><img src="/album-rice.webp" alt="A farmer in blue stands between rows of rice seedlings in a flooded field in Vietnam." data-alt-vi="Người làm ruộng mặc áo xanh đứng giữa những hàng mạ trên thửa ruộng ngập nước." width="960" height="638" decoding="async" loading="lazy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></picture>
+<span class="eyebrow" data-v="Việt Nam · 2009">Vietnam · 2009</span>
+<span class="photoTitle" data-v="Trước khi thành cơm">Before the rice is cooked</span></button>
+<figcaption class="photoBy"><a href="https://commons.wikimedia.org/wiki/File:Paddy_field_in_Vietnam_with_farmer.jpg" target="_blank" rel="noopener noreferrer">© Dennis G. Jarvis ↗</a><a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 2.0</a></figcaption>
+<p hidden class="frameNote" data-v="Từng hàng mạ non nhô lên khỏi mặt nước. Trên bảng dự toán, gạo nằm gọn trong một dòng. Ngoài đồng, đó là công sức của cả một mùa vụ.">Rows of young rice plants break the surface of the water. It’s easy to look at a lunch budget and see a price where someone else sees a season of work.</p>
+<p hidden class="frameAsk" data-v="Ở đây mọi người thích ăn cơm với món gì? Rau củ nào ở địa phương đang vào mùa?">What would people here like to eat with their rice, and what’s in season nearby?</p>
+</figure>
+</div>
+<div class="essayFoot"><p class="note" data-v="Ảnh từ Wikimedia Commons, chuyển sang WebP và giữ nguyên khung hình. Những người trong ảnh không đại diện cho dự án.">Photographs via Wikimedia Commons, converted to WebP in full frame. No project affiliation is implied.</p>
+<button class="textlink" data-open="kitchen"><span data-v="Đọc thư ngỏ gửi bếp ăn">Read the kitchen brief</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button></div>
+</section>
 <section class="wrap pad" id="plan">
 <div class="sectionhead"><h2 data-v="Kế hoạch cho 100 bữa trưa">Inside the campaign</h2><span class="note" data-v="Hình ảnh minh họa tạo bằng AI">Images are AI illustrations</span></div>
 <div class="grid">
@@ -289,7 +415,7 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <h3 data-v="Câu hỏi thường gặp">Common questions</h3>
 <details><summary data-v="Tôi có thể đóng góp tiền không?">Can I send money?</summary><p data-v="Hiện tại dự án chưa nhận tiền. Một đô la là tên thử nghiệm. Trong tương lai, nếu đủ điều kiện, đóng góp sẽ hoàn toàn tự nguyện, với số tiền tùy chọn. Chúng mình sẽ công bố đơn vị tiếp nhận, ngân sách, phí và cách báo cáo trước khi mở.">We aren’t collecting money. One dollar is the name of the experiment. If funding opens, participation will be voluntary and you’ll choose the amount. We’ll first publish the recipient, budget, fees and reporting arrangements.</p></details>
 <details><summary data-v="Ai sẽ nhận các suất cơm?">Who will receive lunch?</summary><p data-v="Chưa có địa điểm hay nhóm người nhận được xác nhận. Bếp địa phương sẽ giúp xác định nhu cầu. Không ai phải chụp ảnh, kể chuyện riêng hoặc đăng ký để nhận cơm.">No group or location is confirmed. We’ll ask a local kitchen where meals are needed. Nobody will have to pose for a photo, share a personal story or register to eat.</p></details>
-<details><summary data-v="Ai đứng sau dự án?">Who runs this?</summary><p data-v="Đây là sáng kiến độc lập do học sinh khởi xướng ở Việt Nam. Chúng mình chưa có đối tác hay người nổi tiếng bảo trợ. Các ảnh trên trang là minh họa bằng AI, phim ngắn là hoạt hình.">This is an independent student-led project in Vietnam. No partner or celebrity endorsement has been confirmed. The photos are AI illustrations and the short film is animated.</p></details>
+<details><summary data-v="Ai đứng sau dự án?">Who runs this?</summary><p data-v="Đây là sáng kiến độc lập do học sinh khởi xướng ở Việt Nam. Chúng mình chưa có đối tác hay người nổi tiếng bảo trợ. Chuyện ảnh dùng ảnh tư liệu có ghi nguồn. Ảnh bìa và phần kế hoạch là minh họa bằng AI. Phim ngắn là hoạt hình.">This is an independent student-led project in Vietnam. No partner or celebrity endorsement has been confirmed. The photo essay uses credited archival photographs. The cover and plan use AI illustrations. The short film is animated.</p></details>
 <details><summary data-v="Bưu thiếp có được đăng công khai không?">Will my postcard appear in a public gallery?</summary><p data-v="Không. Trang tạo ảnh trong trình duyệt. Tải ảnh sẽ lưu tệp PNG. Trên thiết bị hỗ trợ, bạn có thể gửi ảnh kèm lời mời qua ứng dụng mình chọn. Một số ứng dụng chỉ giữ ảnh. Bạn có thể chép lời mời riêng để gửi kèm.">No. Your browser makes the image. Save PNG downloads it. On supported devices, you can share the image and invitation with an app you choose. Some apps keep only the image. Use Copy invite to send the link separately.</p></details>
 <details><summary data-v="Một triệu người được tính thế nào?">How do you count a million people?</summary><p data-v="Một triệu là mục tiêu tiếp cận. Chúng mình đếm đăng ký theo cookie. Xóa cookie hoặc đổi thiết bị có thể khiến một người được tính nhiều lần. Nhiều người dùng chung trình duyệt có thể chỉ được tính một lần. Lượt qua lời mời nằm trong tổng số đăng ký.">A million is our reach goal. We count browser registrations using cookies. Clearing cookies or switching devices can count you again. People sharing a browser may count once. Invite registrations are part of the total.</p></details>
 <details><summary data-v="Dữ liệu nào được sử dụng?">What data does joining use?</summary><p data-v="Biểu mẫu không yêu cầu tên hoặc email. Cloudflare Turnstile kiểm tra trình duyệt để hạn chế bot. Khi đăng ký, chúng mình gửi mã xác minh, nguồn truy cập và mã mời nếu có. Liên kết cá nhân giúp ghi nhận lượt giới thiệu. Xóa cookie chỉ xóa mã trên thiết bị.">The form asks for no name or email. Cloudflare Turnstile checks the browser for bots. Joining sends a verification token, a source category and any referral code. A personal link credits referrals. Clearing cookies removes the local ID only.</p><p><a class="inline" href="https://www.cloudflare.com/privacypolicy/" rel="noreferrer">Cloudflare privacy policy ↗</a></p></details>
@@ -297,6 +423,29 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <footer><div class="wrap"><b>The $1 Global Experiment</b><span data-v="Tham gia miễn phí · Chưa nhận tiền">Free to join · Donations closed</span><a hidden id="sandboxLink" href="/checkout" data-v="Thử kỹ thuật · PayPal Sandbox">Developer test · PayPal Sandbox</a><a href="#top" data-v="Lên đầu trang ↑">Back to top ↑</a></div></footer>
 <div id="toast" role="status"></div>
 <div id="copyFallback" hidden><label for="manual" data-v="Sao chép nội dung bên dưới">Copy the text below</label><textarea id="manual" rows="3" readonly hidden></textarea><button id="closeCopy" data-v="Đóng">Close</button></div>
+<dialog id="album" aria-labelledby="albumTitle" aria-describedby="archiveNotice">
+<div class="dialogtop">
+<b data-v="Ảnh tư liệu">Photo archive</b>
+<div class="albumControls">
+<button type="button" id="photoPrev" aria-label="Previous photo" data-label-vi="Ảnh trước"><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path transform="rotate(180 10 10)" d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+<span id="albumCount">01 / 03</span>
+<button type="button" id="photoNext" aria-label="Next photo" data-label-vi="Ảnh tiếp theo"><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+</div>
+<button class="dismiss" type="button" aria-label="Close" data-dismiss autofocus>×</button>
+</div>
+<div class="albumSpread">
+<img id="albumPhoto" alt="">
+<div class="albumText">
+<p class="eyebrow" id="albumPlace"></p>
+<h2 id="albumTitle" aria-live="polite" aria-atomic="true"></h2>
+<p id="albumCaption"></p>
+<div class="albumQuestion">
+<p class="eyebrow" data-v="Câu hỏi gửi bếp ăn">A question for the kitchen</p>
+<p id="albumAsk"></p></div>
+<div class="photoBy" id="albumBy"></div>
+</div></div>
+<p class="note" id="archiveNotice" data-v="Ảnh tư liệu từ Wikimedia Commons, chuyển sang WebP. Ảnh không ghi lại hoạt động của chiến dịch hay xác nhận người nhận cơm.">Archive photographs via Wikimedia Commons, converted to WebP. These images do not document campaign activities or identify recipients.</p>
+</dialog>
 <dialog id="kitchen" aria-labelledby="kitchentitle"><div class="dialogtop"><b>The $1 Global Experiment</b><button class="dismiss" aria-label="Close" data-dismiss>×</button></div>
 <div class="content">
 <p class="eyebrow" data-v="Thư ngỏ · Việt Nam">Partner brief · Vietnam</p>
@@ -742,4 +891,5 @@ if(typeof navigator.share!=='function'){
 }
 })();
 
-</script></body></html>
+</script>
+<script src="/photos.js"></script></body></html>
