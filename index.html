@@ -178,7 +178,7 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 .essayIntro p:not(.eyebrow){max-width:64ch;font-size:16px;color:var(--muted);text-wrap:pretty}
 .essayIntro .textlink{flex:none;margin-bottom:3px;border-bottom:1px solid;padding:7px 0}
 .frames{display:grid;grid-template-columns:1.5fr .668fr 1.505fr;gap:clamp(13px,1.5vw,25px)}
-.frames figure{min-width:0}
+.frames figure{min-width:0}.miniAsk{display:none}
 .photoOpen,.photoOpen picture,.photoOpen img{display:block;width:100%}
 .photoOpen{text-align:left}
 .photoOpen picture{position:relative;isolation:isolate;background:#e9e5dc;border-radius:3px;overflow:hidden}
@@ -227,13 +227,16 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
  .mobileFrames{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
  .mobileFrames button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line)}
  .mobileFrames button:disabled{opacity:.35;cursor:default}
- .frames{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:7px 5.5vw;margin:-7px -5.5vw;scroll-padding-inline:5.5vw}
+ .frames{display:flex;gap:8%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:7px 3%;margin:-7px -3%;scroll-padding-inline:3%}
  .frames::-webkit-scrollbar{display:none}
- .frames figure{flex:0 0 84vw;scroll-snap-align:center}
- .frames picture{height:clamp(206px,57vw,350px)}
+ .frames figure{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
+ .frames picture{aspect-ratio:1.5}
  .photoOpen img{height:100%;object-fit:contain}
- .frames figure:nth-child(2){flex-basis:68vw}
- .frames figure:nth-child(2) picture{background:#eae7de}
+ .portraitSpread{display:flex;width:100%;align-items:stretch;border-radius:3px;overflow:hidden;background:var(--moss)}
+ .portraitSpread picture{width:44.5%;flex:none;aspect-ratio:500/749;border-radius:0}
+ .portraitSpread .miniAsk{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;padding:5%;color:var(--paper);font:400 clamp(16px,4.6vw,28px)/1.27 var(--display);letter-spacing:-.018em}
+ .miniAsk:before{content:"";display:block;width:26px;height:2px;background:var(--gold)}
+ .photoOpen:focus-visible{outline-offset:2px}
  .photoTitle{font-size:26px}
  .photoBy{font-size:12px}
  .essayFoot{margin-top:20px}
@@ -322,7 +325,7 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 </figure>
 <figure>
 <button type="button" class="photoOpen" aria-haspopup="dialog" aria-controls="album">
-<picture><img src="/album-dong-van.webp" alt="A woman walks along a road in Đồng Văn carrying woven baskets on her back." data-alt-vi="Một phụ nữ mang những chiếc gùi trên lưng, đi bộ trên đường ở Đồng Văn." width="500" height="749" decoding="async" loading="lazy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></picture>
+<span class="portraitSpread"><picture><img src="/album-dong-van.webp" alt="A woman walks along a road in Đồng Văn carrying woven baskets on her back." data-alt-vi="Một phụ nữ mang những chiếc gùi trên lưng, đi bộ trên đường ở Đồng Văn." width="500" height="749" decoding="async" loading="lazy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></picture><span class="miniAsk" aria-hidden="true" data-v="Mang cơm đến đâu để mọi người đỡ đi thêm một chuyến?">Where could we bring lunch to save people a trip?</span></span>
 <span class="eyebrow" data-v="Đồng Văn · 2023">Đồng Văn · 2023</span>
 <span class="photoTitle" data-v="Dọc đường">On the road</span></button>
 <figcaption class="photoBy"><a href="https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%93ng_V%C4%83n,_Vietnam_-_2.jpg" target="_blank" rel="noopener noreferrer">© Benjamin Smith ↗</a><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0</a></figcaption>
