@@ -166,6 +166,11 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 }
 @media(min-width:721px){.mobileJoin{display:none}}
 @media(max-width:720px){.mobileJoin{color:var(--rust)}}
+#mealName{border:1px solid #b3bbb5;padding:12px;width:100%;color:var(--ink);background:#fffdf9;border-radius:3px}
+#replyPreview{display:block;white-space:pre-line;overflow-wrap:anywhere;margin-top:8px;font-size:15px}
+#replyCopy:disabled{cursor:default}
+#previewReply{margin:12px 0 16px}
+#manualReply{margin-top:12px}
 </style>
 </head>
 <body id="top">
@@ -220,7 +225,7 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <span class="desc" data-v="Đọc thư ngỏ dành cho bếp ăn. Bước đầu tiên là xem bếp có thể nấu thử 10 suất hay không.">Read the brief for a local kitchen. Could we try ten lunches together first?</span></button>
 <button class="feature" data-open="budget"><span class="visual v2"></span>
 <span class="eyebrow" data-v="Dự toán">Cost planner</span>
-<span class="featureTitle"><span data-v="Một bữa trưa giá bao nhiêu?">What would it cost?</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></span>
+<span class="featureTitle"><span data-v="Chi phí mỗi suất">What would it cost?</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></span>
 <span class="desc" data-v="Thay giá mỗi suất và cộng các khoản đi kèm để thử tính chi phí cho 10 đến 100 người.">Try different meal prices and delivery costs for a table of ten or a hundred.</span></button>
 <a class="feature" href="#share"><span class="visual v3"></span>
 <span class="eyebrow" data-v="Câu chuyện của bạn">Your story</span>
@@ -304,6 +309,7 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <li data-v="Bảo vệ quyền riêng tư. Việc nhận cơm không phụ thuộc vào việc đồng ý xuất hiện trong ảnh hay video.">Keep participation private. No one needs to be filmed or photographed to receive lunch.</li>
 </ul>
 <p class="caption" data-v="Đây là đề xuất, chưa có đơn đặt hàng hay cam kết tài trợ. Bạn có thể chỉnh lời nhắn dưới đây rồi gửi cho bếp mà bạn biết.">This proposal is not an order or funding commitment. Edit the note below for a kitchen you know.</p>
+<button class="textlink" id="previewReply"><span data-v="Xem phiếu báo giá dành cho bếp">Preview the kitchen’s reply form</span> <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
 <label><span class="caption" data-v="Lời mời có thể chỉnh sửa">Editable invitation</span><textarea id="kitchenDraft" class="draft" rows="6" autocomplete="off"></textarea></label>
 <div class="actions"><button class="cta" data-clip="kitchen" data-v="Chép lời mời">Copy invitation</button><button id="printKitchen" data-v="In thư ngỏ">Print brief</button></div><div class="resultMsg" role="status" id="kitchenStatus"></div>
 </div></dialog>
@@ -347,6 +353,25 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <details><summary data-v="Đọc lời phim">Read the film text</summary>
 <p data-v="Một đô la mua được gì? Có lẽ là một tách trà. Bạn ước ai đang ngồi đối diện mình? Hãy nghĩ một chút. Bạn vừa nghĩ đến một người rồi. Gửi người ấy một lời chào. Giữ lại một đô la và gửi tấm bưu thiếp đi nhé.">What can one dollar buy? Maybe a cup of tea. Who do you wish was sitting across from you? Give it a second. You just thought of someone. Send them a little hello. Keep the dollar. Send the card.</p></details>
 <a href="#share" class="textlink" data-dismiss><span data-v="Viết bưu thiếp">Write a postcard</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
+</div></dialog>
+<dialog id="reply" aria-labelledby="replytitle"><div class="dialogtop"><b>The $1 Global Experiment</b><button class="dismiss" aria-label="Close" data-dismiss>×</button></div>
+<div class="content">
+<p class="eyebrow" data-v="Dành cho bếp ăn · Việt Nam">For kitchens · Vietnam</p>
+<h2 id="replytitle" data-v="Báo giá sơ bộ">A first estimate</h2>
+<p data-v="Chúng mình đang tìm bếp để nấu thử 10 phần trong mục tiêu 100 bữa trưa miễn phí. Anh chị có thể điền mức giá tham khảo dưới đây rồi chép và gửi lại cho người đã mời mình. Đây chưa phải đơn đặt hàng.">We’re planning a trial of ten free lunches toward a goal of 100. Enter your kitchen’s estimate, then copy it back to the person who sent this invitation. This is an inquiry only.</p>
+<label class="labelText" for="mealName" data-v="Thực đơn dự kiến (không cần ghi thông tin cá nhân)">Proposed menu (leave out personal details)</label>
+<input id="mealName" type="text" maxlength="160" autocomplete="off">
+<div class="inputs">
+<label><span data-v="Số suất (1–100)">Lunches (1–100)</span><input id="rq" value="10" inputmode="numeric" autocomplete="off"></label>
+<label><span data-v="Tiền ăn mỗi suất (₫)">Food per lunch (₫)</span><input id="rf" inputmode="numeric" autocomplete="off" placeholder="—"></label>
+<label><span data-v="Hộp mỗi suất (₫)">Packaging per lunch (₫)</span><input id="rp" inputmode="numeric" autocomplete="off" placeholder="—"></label>
+<label><span data-v="Phí khác cả đợt (₫)">Delivery &amp; extras, total (₫)</span><input id="re" inputmode="numeric" autocomplete="off" placeholder="—"></label>
+</div>
+<p class="caption" data-v="Khoản chưa rõ thì để trống. Ghi 0 nếu đã bao gồm hoặc miễn phí. Mọi dữ liệu trong phiếu chỉ ở trên thiết bị này.">Leave unknown costs blank. Use zero if included or free. The form stays on this device.</p>
+<div class="subtotal"><span data-v="Nội dung trả lời">Reply preview</span><output id="replyPreview" aria-live="polite"></output></div>
+<div class="actions"><button id="replyCopy" class="cta" disabled data-v="Chép báo giá">Copy estimate</button><button id="replyReset" data-v="Xóa nội dung">Clear fields</button></div>
+<textarea id="manualReply" hidden readonly class="fallback" rows="5" aria-label="Copy / Sao chép"></textarea>
+<div class="resultMsg" id="replyResult" role="status"></div>
 </div></dialog>
 
 <script>
@@ -566,8 +591,8 @@ render();if(hostedPreview){
 }else if(local){set('offline');const a=document.createElement('a');a.href=fallback+'#join';a.className='inline';a.textContent='Open Preview ↗';$('form').appendChild(a)}else{counts();start()}
 // Planning tools use only this page. Drafts and prices never enter registration.
 const drafts={
- kitchen:['I’m sharing The $1 Global Experiment, a student-led plan to serve 100 free lunches in Vietnam. Would your kitchen consider a ten-meal trial? Could you suggest a menu, an itemized estimate and a way to reach people who need lunch? This is an inquiry only. We’re not collecting money.',
- 'Chào anh chị, em muốn giới thiệu The $1 Global Experiment, một dự án do học sinh khởi xướng với mục tiêu trao 100 bữa trưa miễn phí tại Việt Nam. Bếp mình có thể cân nhắc nấu thử 10 suất không ạ? Em muốn hỏi về thực đơn, chi phí từng khoản và cách trao cơm phù hợp. Hiện dự án đang hỏi thông tin, chưa đặt suất và chưa nhận tiền.'],
+ kitchen:['I’m sharing The $1 Global Experiment, a student-led plan to serve 100 free lunches in Vietnam. Would your kitchen consider a ten-meal trial? Could you suggest a menu, an itemized estimate and a way to reach people who need lunch? No order or fundraising is involved. You can use this private worksheet and paste the estimate back here.',
+ 'Chào anh chị, em muốn giới thiệu The $1 Global Experiment, một dự án do học sinh khởi xướng với mục tiêu trao 100 bữa trưa miễn phí tại Việt Nam. Bếp mình có thể cân nhắc nấu thử 10 suất không ạ? Em muốn hỏi về thực đơn, chi phí từng khoản và cách trao cơm phù hợp. Hiện dự án đang hỏi thông tin, chưa đặt suất và chưa nhận tiền. Anh chị có thể điền phiếu này rồi chép báo giá gửi lại em nhé.'],
  creators:['What would you have for lunch with about a dollar where you live? I’d love to see your answer in a short video or postcard. The $1 Global Experiment is looking for a kitchen in Vietnam to try ten lunches toward a goal of 100. No fundraising, just a question to pass on.',
  'Nếu có khoảng một đô la, bạn sẽ chọn món gì ở nơi mình sống? Mình rất muốn xem câu trả lời của bạn qua một video ngắn hoặc bưu thiếp. The $1 Global Experiment đang tìm bếp ở Việt Nam để nấu thử 10 suất trong mục tiêu 100 bữa trưa miễn phí. Dự án chưa nhận tiền.'],
  invite:['Do you know a community kitchen in Vietnam? A student is looking for one to help plan 100 free lunches, starting with ten. There’s no collection. Would you pass the brief to someone who might know a kitchen?',
@@ -577,7 +602,7 @@ function getDraft(id){
  const u=new URL(base);
  if(vi)u.searchParams.set('lang','vi');
  u.searchParams.set('utm_source',id==='kitchen'?'partner':'share');
- u.hash=id==='kitchen'?'plan':id==='creators'?'share':'campaign';
+ u.hash=id==='kitchen'?'reply':id==='creators'?'share':'campaign';
  return tr(...drafts[id])+'\n\n'+u.href;
 }
 function calc(){
@@ -586,19 +611,18 @@ function calc(){
  keys.forEach((id,i)=>{
   const input=$(id),raw=input.value.trim();
   const blank=i>=2&&raw==='';
-  const clean=/^\d{1,3}([., ])\d{3}(?:\1\d{3})*$/.test(raw)?raw.replace(/[., ]/g,''):raw;
-  const n=Number(clean);
-  const valid=blank||(/^\d+$/.test(clean)&&n<=(i===0?100:999999999)&&n>=(i<2?1:0));
+  const n=readAmount(raw,i);
+  const valid=!Number.isNaN(n);
   if(!valid)ok=false;
   if(blank)unknown.push(i===2?tr('packaging','hộp đựng'):tr('delivery and extras','vận chuyển và phí khác'));
   input.setAttribute('aria-invalid',String(!valid));
-  values.push(n);
+  values.push(n??0);
  });
  const [n,food,pack,extra]=values;
  const fmt=v=>v.toLocaleString(vi?'vi-VN':'en-US')+' ₫';
  $('total').textContent=ok?fmt(n*(food+pack)+extra):'—';
  $('formula').textContent=ok?n+' × '+fmt(food+pack)+(extra?' + '+fmt(extra):''):tr('Enter 1–100 lunches and whole VND amounts below one billion. Food must cost more than zero.','Nhập 1–100 suất và số tiền nguyên đồng dưới một tỷ. Chi phí món ăn phải lớn hơn 0.');
- $('omitted').textContent=ok&&unknown.length?tr('Excludes ','Chưa tính ')+unknown.join(tr(' and ',' và '))+'.':'';
+ $('omitted').textContent=ok&&unknown.length?tr('Excludes ','Chưa tính ')+unknown.join(', ')+'.':'';
  $('printCosts').disabled=!ok;
 }
 for(const k of ['qty','food','pack','extras'])$(k).oninput=calc;
@@ -608,6 +632,7 @@ $('printCosts').onclick=()=>window.print();
 function openPanel(id){
  const pane=$(id);
  if(id==='budget')calc();
+ if(id==='reply')renderReply();
  if(drafts[id]){
   const box=$(id+'Draft');
   if(box.dataset.lang!==(vi?'vi':'en')){
@@ -621,7 +646,10 @@ function openPanel(id){
 document.querySelectorAll('[data-open]').forEach(btn=>btn.onclick=()=>openPanel(btn.dataset.open));
 document.querySelectorAll('[data-dismiss]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
 document.querySelectorAll('dialog').forEach(pane=>{
- pane.onclose=()=>{if(pane.id==='film')$('movie').pause()};
+ pane.onclose=()=>{
+  if(pane.id==='film')$('movie').pause();
+  if(location.hash==='#'+pane.id&&globalThis.history?.replaceState)history.replaceState(null,'',location.pathname+location.search);
+ };
  pane.onclick=e=>{
   if(e.target!==pane)return;
   const r=pane.getBoundingClientRect();
@@ -647,7 +675,65 @@ function revealReferral(){
 globalThis.addEventListener?.('hashchange',revealReferral);
 revealReferral();
 
+$('previewReply').onclick=()=>{$('kitchen').close();openPanel('reply')};
+// No submit route. A kitchen replies privately through the original invitation.
+function readAmount(raw,idx){
+ if(!raw&&idx>=2)return null;
+ const v=/^\d{1,3}([., ])\d{3}(?:\1\d{3})*$/.test(raw)?raw.replace(/[., ]/g,''):raw;
+ if(!/^\d+$/.test(v)||Number(v)>(idx===0?100:999999999)||Number(v)<(idx<2?1:0))return NaN;
+ return Number(v);
+}
+function renderReply(){
+ const preview=$('replyPreview'), label=$('replyResult'),button=$('replyCopy');
+ $('manualReply').hidden=true;label.textContent='';
+ const [q,f,p,e]=['rq','rf','rp','re'].map((id,i)=>{
+  const box=$(id),n=readAmount(box.value.trim(),i);
+  box.setAttribute('aria-invalid',String(Number.isNaN(n)&&box.value!==''));
+  return n;
+ });
+ button.disabled=[q,f,p,e].some(Number.isNaN);
+ if(button.disabled){
+  preview.textContent=tr('Enter a quantity from 1 to 100 and a positive price per meal. Use whole VND amounts below one billion.','Nhập từ 1 đến 100 suất và giá món ăn lớn hơn 0. Các khoản tiền tính bằng số nguyên đồng dưới một tỷ.');
+  return;
+ }
+ const meal=$('mealName').value.trim().replace(/\s+/gu,' ').replace(/[\u202A-\u202E\u2066-\u2069]/gu,'');
+ const money=n=>n===null?tr('not quoted','chưa báo giá'):n.toLocaleString(vi?'vi-VN':'en-US')+' ₫';
+ preview.textContent=[
+  tr('The First 100 Meals · Indicative quote','100 suất cơm đầu tiên · Báo giá tham khảo'),
+  meal?tr('Menu — ','Thực đơn — ')+meal:'',
+  tr('Food — ','Tiền ăn — ')+q+' × '+money(f),
+  tr('Packaging per lunch — ','Hộp mỗi suất — ')+money(p),
+  tr('Delivery & extras — ','Phí khác cả đợt — ')+money(e),
+  tr('Subtotal — ','Tạm tính — ')+money(q*(f+(p??0))+(e??0)),
+  p===null||e===null?tr('Unquoted costs are excluded.','Chưa tính các khoản chưa báo giá.'):'',
+  tr('For discussion only. No order placed.','Thông tin để trao đổi, chưa đặt suất.')
+ ].filter(Boolean).join('\n');
+}
+for(const id of ['rq','rf','rp','re','mealName'])$(id).oninput=renderReply;
+$('replyReset').onclick=()=>{
+ for(const id of ['rf','rp','re','mealName','manualReply'])$(id).value='';
+ $('rq').value='10';renderReply();
+};
+$('replyCopy').onclick=async()=>{
+ renderReply();
+ if($('replyCopy').disabled)return;
+ const txt=$('replyPreview').textContent;
+ try{
+  await navigator.clipboard.writeText(txt);
+  $('replyResult').textContent=tr('Copied. Paste into your original conversation to reply.','Đã chép. Hãy dán vào cuộc trò chuyện với người đã gửi lời mời.');
+ }catch{
+  const manual=$('manualReply');manual.hidden=false;manual.value=txt;manual.focus();manual.select();
+  $('replyResult').textContent=tr('Copy the selected text.','Sao chép nội dung đã chọn.');
+ }
+};
+function routeTool(){
+ const id=location.hash.slice(1);
+ if(['reply','budget','kitchen','creators'].includes(id)&&!$(id).open)openPanel(id);
+}
+globalThis.addEventListener?.('hashchange',routeTool);
+
 if(params.get('lang')==='vi')$('lang').onclick();
+routeTool();
 if(typeof navigator.share!=='function'){
  const btn=$('shareBtn');
  btn.dataset.en='Copy postcard text';btn.dataset.v='Chép nội dung bưu thiếp';

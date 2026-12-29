@@ -1,0 +1,30 @@
+<!doctype html><html lang="vi">
+<head><meta charset="UTF-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiểm tra giao diện · The $1 Global Experiment</title>
+<style>*{box-sizing:border-box}body{font:15px/1.5 Arial,sans-serif;background:#e7e8e2;color:#14372d;margin:0}header{display:flex;justify-content:center;align-items:center;gap:14px;padding:12px;flex-wrap:wrap}select,a{background:white;color:inherit;border:1px solid #16423255;border-radius:5px;padding:9px 12px;font:inherit;text-decoration:none}main{max-width:100%;overflow:auto;padding:2px 0 22px}iframe{display:block;width:390px;height:844px;max-width:none;margin:auto;border:0;box-shadow:0 3px 18px #142c201a;background:white}output{font-size:14px}@media(max-width:500px){header{gap:5px}select,a{padding:7px;font-size:13px}}</style>
+</head>
+<body><header><b>Kiểm tra giao diện</b>
+<select id="size" aria-label="Kích thước"><option>320 × 640</option><option>375 × 812</option><option selected>390 × 844</option><option>430 × 932</option><option>768 × 1024</option><option>1024 × 768</option><option>1280 × 800</option></select>
+<select id="language" aria-label="Ngôn ngữ"><option value="vi">Tiếng Việt</option><option value="en">English</option></select>
+<a id="view" href="/?lang=vi">Mở trang chính ↗</a><output aria-live="polite" id="report"></output>
+</header><main><iframe title="The First 100 Meals" id="screen"></iframe></main>
+<script>
+const el=k=>document.getElementById(k),frame=el('screen');
+function check(){
+ const root=frame.contentDocument?.documentElement;
+ if(!root||!root.clientWidth)return;
+ el('report').textContent=root.scrollWidth>root.clientWidth?'Tràn ngang '+(root.scrollWidth-root.clientWidth)+' px':'Vừa khung '+root.clientWidth+' px';
+}
+function resize(){
+ const [w,h]=el('size').value.split(' × ');
+ frame.style.width=w+'px';frame.style.height=h+'px';requestAnimationFrame(check);
+}
+function show(){
+ const path=el('language').value==='vi'?'/?lang=vi':'/';
+ el('view').href=path;frame.src=path;
+}
+frame.onload=()=>{try{check();frame.contentDocument.fonts.ready.then(check)}catch{el('report').textContent='Trang khác'}};
+el('size').onchange=resize;
+el('language').onchange=show;
+if(top===self){resize();show()}
+</script></body></html>

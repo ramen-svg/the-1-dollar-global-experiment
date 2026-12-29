@@ -54,3 +54,15 @@ test('drafts stay local, require explicit copy and omit inherited private data',
  n.kitchenDraft.value='Xin chào';await copy('kitchen');assert.deepEqual(clipboard,['Xin chào']);
  assert.deepEqual(calls,['/api/stats']);
 });
+test('kitchen can reply to the sender without submitting an estimate or menu',async()=>{
+ const {n,open,calls,clipboard}=simulate('vi');
+ open('kitchen');assert.match(n.kitchenDraft.value,/utm_source=partner#reply/);
+ n.rq.value='10';n.mealName.value='Cơm gà';n.rf.value='20.000';n.rp.value='1500';n.re.value='50 000';
+ n.rf.oninput();await n.replyCopy.onclick();
+ assert.match(clipboard[0],/265.000 ₫/);assert.match(clipboard[0],/Cơm gà/);
+ n.rp.value='';n.rp.oninput();assert.match(n.replyPreview.textContent,/250.000 ₫/);
+ assert.match(n.replyPreview.textContent,/chưa báo giá/);
+ n.replyReset.onclick();assert.equal(n.mealName.value,'');assert(n.replyCopy.disabled);
+ await n.replyCopy.onclick();assert.equal(clipboard.length,1);
+ assert.deepEqual(calls,['/api/stats']);
+});
