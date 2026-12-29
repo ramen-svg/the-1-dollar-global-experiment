@@ -165,7 +165,17 @@ body{overflow-wrap:anywhere}
 html[lang=vi] .test h1{font-size:clamp(38px,4.5vw,68px)}
 .test h2{font-size:clamp(28px,2.6vw,36px);margin-block:10px}
 .ticket{border-radius:5px;border-top:4px solid var(--moss)}
-#testID{width:100%;font-size:16px;padding:12px;border:1px solid var(--line);background:var(--paper);border-radius:4px;margin:7px 0;letter-spacing:1px}
+#probe{font-weight:bold;text-align:center;color:var(--moss);border:1px solid var(--moss);border-radius:4px;width:100%;padding:12px;margin:10px 0}
+#probeState{font-size:14px;font-weight:bold;margin-bottom:10px}
+#probeState:empty,#idError:empty{display:none}
+#idError{font-size:14px;color:#8b3519}
+#inputRow{border-top:1px solid var(--line);margin:12px 0;padding-top:12px}
+#inputRow label{font-weight:bold;font-size:14px;display:block}
+#accountType{font:inherit;color:inherit;letter-spacing:normal;outline-offset:3px}
+#demo .fine,#check .fine{margin:6px 0 10px}
+.test dd,.ticket{overflow-wrap:anywhere}
+.start:disabled{cursor:not-allowed}
+#accountType,#testID{width:100%;font-size:16px;padding:12px;border:1px solid var(--line);background:var(--paper);border-radius:4px;margin:7px 0;letter-spacing:1px}
 .test dl{margin-top:24px}
 .test dt{font-size:14px;font-weight:bold;margin-top:12px}
 .test dd{padding:4px 0 12px;border-bottom:1px solid var(--line);font-size:15px;white-space:pre-wrap}
@@ -188,7 +198,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 <section>
 <div class="tag">The $1 Global Experiment &nbsp; / &nbsp; PayPal</div>
 <h1 data-vi="100 suất cơm<br><em>đầu tiên.</em>">The first<br><em>100 meals.</em></h1>
-<p data-vi="Một đô la là tên chiến dịch. Người tham gia tự chọn số tiền trên PayPal. Bạn cũng có thể chia sẻ kế hoạch miễn phí.">One dollar is the name of the project. You choose the amount on PayPal. Sharing the plan is free.</p>
+<p data-vi="Một đô la là tên chiến dịch. Bạn có thể tự chọn số tiền hoặc chia sẻ kế hoạch miễn phí.">One dollar is the name of the project. You choose the amount. Sharing the plan is free.</p>
 <dl id="terms" hidden>
 <dt data-vi="Đơn vị nhận tiền">Recipient</dt><dd id="recipient"></dd>
 <dt data-vi="Cách sử dụng tiền">Use of funds</dt><dd id="use"></dd>
@@ -206,10 +216,19 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 <noscript>JavaScript is required. / Vui lòng bật JavaScript.</noscript>
 <div id="notice" role="status"></div>
 <div id="demo" hidden>
-<p class="fine" data-vi="Muốn thử nút riêng của dự án? Dùng mã hosted_button_id công khai từ nút Donate của tài khoản doanh nghiệp Sandbox. Không nhập email, mật khẩu hay khóa API.">To try your own Donate button, use the public hosted_button_id from a Sandbox business account. Never enter an email, password or API key.</p>
-<p class="fine"><a href="https://www.sandbox.paypal.com/donate/buttons" rel="noreferrer noopener" target="_blank" data-vi="Tạo nút trong PayPal Sandbox ↗">Create a PayPal Sandbox button ↗</a></p>
-<div id="inputRow"><label for="testID" data-vi="Mã nút thử nghiệm · 13 ký tự">Sandbox button ID · 13 characters</label>
-<input type="text" id="testID" maxlength="13" spellcheck="false" autocapitalize="characters" autocomplete="off" aria-describedby="state"></div>
+<p class="fine" data-vi="Chưa có tài khoản thử? Bạn có thể tải thư viện PayPal để kiểm tra kết nối. Không cần đăng nhập hay chuyển tiền.">No test account yet? Check whether the PayPal library loads in this browser. No sign-in or payment required.</p>
+<button type="button" id="probe" aria-describedby="probeState" data-vi="Kiểm tra kết nối PayPal">Check PayPal connection</button>
+<div id="probeState" role="status"></div>
+<div id="inputRow">
+<label for="accountType" data-vi="Loại tài khoản nhận trong Sandbox">Sandbox recipient account</label>
+<select id="accountType"><option value="personal" data-vi="Cá nhân · Payer ID">Personal · Payer ID</option><option value="business" data-vi="Doanh nghiệp · mã nút">Business · Button ID</option></select>
+<label for="testID" id="idLabel">Sandbox Payer ID</label>
+<input type="text" id="testID" spellcheck="false" autocapitalize="characters" autocomplete="off" aria-describedby="idError idHint">
+<div id="idError" role="status"></div>
+<p class="fine" id="idHint"></p>
+<p class="fine" data-vi="Chỉ dùng mã công khai của người nhận thử. Đừng nhập email, thông tin đăng nhập, khóa API hoặc mã của tài khoản thật.">Only use a public test recipient ID. Never enter emails, passwords, API keys or live account details.</p>
+<p class="fine"><a href="https://www.sandbox.paypal.com/donate/buttons" rel="noreferrer noopener" target="_blank" data-vi="Tạo nút Donate trong Sandbox ↗">Create a Sandbox Donate button ↗</a></p>
+</div>
 </div>
 <div id="check" hidden>
 <p class="fine" data-vi="Trước khi xác nhận, kiểm tra tên người nhận, số tiền, tiền tệ và tùy chọn một lần trên PayPal. Nếu thông tin khác dự kiến, hãy đóng cửa sổ.">Check the recipient, amount, currency and one-time option on PayPal before confirming. Close the window if anything differs.</p>

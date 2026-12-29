@@ -8,6 +8,15 @@
  const production=location.origin==='https://the-1-dollar-global-experiment.pages.dev';
  const fields=['recipient','use','fees','surplus','refunds','reporting','contact'];
  const idOK=id=>typeof id==='string'&&/^[A-Z0-9]{13}$/.test(id);
+ const payerOK=id=>typeof id==='string'&&/^[2-9A-HJ-NP-Z]{13}$/.test(id);
+ const validAccount=c=>(payerOK(c.payerId)&&c.button===undefined)||(idOK(c.button)&&c.payerId===undefined);
+ let library=null,probe='idle';
+ const checks={
+  idle:['',''],
+  pending:['Connecting…','Đang kết nối…'],
+  connected:['PayPal Donate loaded. No account or transfer has been verified.','Đã tải PayPal Donate. Chưa xác minh tài khoản hay giao dịch.'],
+  failed:['Cannot load PayPal Donate. Check the connection and try again.','Chưa tải được PayPal Donate. Hãy kiểm tra mạng và thử lại.']
+ };
  let vi=new URLSearchParams(location.search).get('lang')==='vi', mode='loading',cfg={},step='idle';
  const txt=(en,v)=>vi?v:en;
  const status={
@@ -20,6 +29,11 @@
  };
  function testID(){return by('testID').value.trim().toUpperCase()}
  function active(){return mode==='sandbox'||mode==='production'}
+ function manual(){return mode==='sandbox'&&cfg.button===null&&cfg.payerId===undefined}
+ function account(){
+  if(!manual())return cfg;
+  return by('accountType').value==='personal'?{payerId:testID()}:{button:testID()};
+ }
  function redraw(){
   const key=vi?'vi':'en';
   copy.forEach(el=>el.innerHTML=el.dataset[key]);
@@ -31,10 +45,21 @@
   by('demo').hidden=!sandbox;
   by('terms').hidden=!live;
   by('check').hidden=!active();
-  by('inputRow').hidden=!sandbox||!!cfg.button;
+  by('probe').disabled=!sandbox||step!=='idle'||probe==='pending'||probe==='connected';
+  by('probeState').textContent=txt(...checks[probe]);
+  by('inputRow').hidden=!manual();
+  by('accountType').disabled=step!=='idle';
+  if(manual()){
+   const personal=by('accountType').value==='personal';
+   by('idLabel').textContent=personal?txt('Sandbox Payer ID · 13 characters','Payer ID thử nghiệm · 13 ký tự'):txt('Sandbox button ID · 13 characters','Mã nút thử nghiệm · 13 ký tự');
+   by('idHint').textContent=personal?txt('Use the Payer ID from the business field of your Sandbox Donate button.','Lấy Payer ID ở trường business trong mã nút Donate thử nghiệm.'):txt('Use the hosted_button_id of a Sandbox button with a donor-chosen amount.','Dùng hosted_button_id của nút thử cho phép tự chọn số tiền.');
+   const invalid=!!testID()&&!validAccount(account());
+   by('testID').setAttribute('aria-invalid',String(invalid));
+   by('idError').textContent=invalid?txt('Check the account type and 13-character test ID.','Kiểm tra lại loại tài khoản và mã thử gồm 13 ký tự.'):'';
+  }
   by('connect').hidden=step!=='idle';
   by('testID').disabled=step!=='idle';
-  by('connect').disabled=!active()||step!=='idle'||!idOK(cfg.button||(sandbox&&testID()));
+  by('connect').disabled=!active()||step!=='idle'||!validAccount(account())||probe==='pending';
   by('connect').textContent=sandbox?txt('Load Sandbox button','Tải nút thử nghiệm'):txt('Continue to PayPal','Tiếp tục với PayPal');
   by('pay').hidden=step!=='ready'&&step!=='loading';
   by('state').textContent=txt(...status[step]);
@@ -43,7 +68,7 @@
    by('title').textContent=txt('Test a donation','Thử đóng góp');
    by('notice').textContent=txt('Test funds only. No real payments. Use a Sandbox buyer account.','Chỉ dùng tài khoản thử Sandbox. Không nhận tiền thật.');
    by('alt').href='/checkout'+(vi?'?lang=vi':'');
-   by('alt').textContent=txt('Try a test amount without a button ID →','Thử chọn số tiền khi chưa có mã nút →');
+   by('alt').textContent=txt('Try an amount without an ID →','Thử chọn số tiền khi chưa có mã →');
   }else if(live){
    for(const f of fields)by(f).textContent=cfg.details[key][f];
    by('title').textContent=txt('One-time contribution','Đóng góp một lần');
@@ -54,23 +79,40 @@
   }
  }
  by('lang').onclick=()=>{vi=!vi;redraw()};
- by('testID').oninput=()=>{by('testID').value=testID();redraw()};
+ by('testID').oninput=()=>redraw();
+ by('accountType').onchange=()=>{by('testID').value='';redraw()};
  function loadSDK(){
-  return new Promise((resolve,reject)=>{
+  if(library)return library;
+  library=new Promise((resolve,reject)=>{
    const js=document.createElement('script');
-   const timer=setTimeout(()=>reject(Error('timeout')),20000);
+   const fail=()=>{clearTimeout(timer);js.remove?.();reject(Error('sdk'))};
+   const timer=setTimeout(fail,16000);
    js.src='https://www.paypalobjects.com/donate/sdk/donate-sdk.js';
    js.async=true;
-   js.onload=()=>{clearTimeout(timer);resolve()};
-   js.onerror=()=>{clearTimeout(timer);reject(Error('sdk'))};
+   js.onload=()=>{
+    if(typeof window.PayPal?.Donation?.Button!=='function')return fail();
+    clearTimeout(timer);resolve();
+   };
+   js.onerror=fail;
    document.head.appendChild(js);
-  });
+  }).catch(error=>{library=null;throw error});
+  return library;
  }
+ by('probe').onclick=async()=>{
+  if(mode!=='sandbox'||step!=='idle'||probe==='pending'||probe==='connected')return;
+  probe='pending';redraw();
+  try{await loadSDK();probe='connected'}catch{probe='failed'}
+  redraw();
+ };
  by('connect').onclick=async()=>{
   if(!active()||step!=='idle')return;
   const sandbox=mode==='sandbox';
-  let id=cfg.button||(sandbox&&testID());
-  if(!idOK(id))return;
+  const selected=account();
+  if(!validAccount(selected)||probe==='pending')return;
+  // Omit amount so the donor sets it. Hosted buttons use the merchant's saved settings.
+  const destination=selected.payerId?
+   {business:selected.payerId,currency_code:'USD',item_name:'The $1 Global Experiment - First 100 Meals'}:
+   {hosted_button_id:selected.button};
   step='loading';redraw();
   try{
    if(!sandbox){
@@ -79,7 +121,7 @@
    }
    await loadSDK();
    await window.PayPal.Donation.Button({
-    env:sandbox?'sandbox':'production',hosted_button_id:id,
+    env:sandbox?'sandbox':'production',...destination,
     image:{src:'https://www.paypalobjects.com/en_US/i/btn/btn_donateCC_LG.gif',alt:txt('Donate via PayPal','Đóng góp qua PayPal'),title:sandbox?'PayPal Sandbox':'PayPal'},
     onComplete:()=>{step=sandbox?'demo':'review';redraw()}
    }).render('#pay');
@@ -96,8 +138,8 @@
   redraw();
   try{
    const data=await config();
-   if(preview&&data.mode==='sandbox'&&(data.button===null||idOK(data.button)))mode='sandbox';
-   else if(production&&data.mode==='production'&&idOK(data.button)&&['vi','en'].every(l=>fields.every(f=>typeof data.details?.[l]?.[f]==='string'&&data.details[l][f].trim())))mode='production';
+   if(preview&&data.mode==='sandbox'&&((data.button===null&&data.payerId===undefined)||validAccount(data)))mode='sandbox';
+   else if(production&&data.mode==='production'&&validAccount(data)&&data.details?.vi?.recipient===data.details?.en?.recipient&&['vi','en'].every(l=>fields.every(f=>typeof data.details?.[l]?.[f]==='string'&&data.details[l][f].trim())))mode='production';
    else mode='closed';
    if(active())cfg=data;
   }catch{mode='closed'}
