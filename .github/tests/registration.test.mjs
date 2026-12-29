@@ -54,5 +54,29 @@ test('expiry, domain and rejection do not create registrations or auto retry',as
  const p=await page();p.consent();p.loaded();
  const first=p.checks[0];first.callback('first');first['expired-callback']();first.callback('late');assert(p.el.send.disabled);assert(!p.el.retry.hidden);
  p.el.retry.onclick();const second=p.checks.at(-1);second['error-callback']('110200');assert(!p.el.previewLink.hidden);assert(p.el.send.disabled);
- p.consent(false);p.consent();p.checks.at(-1)['error-callback']('600010');assert(p.el.retry.hidden);assert.equal(p.checks.length,3);await p.submit();assert(!p.posts.length);
+ p.consent(false);p.consent();p.checks.at(-1)['error-callback']('600010');assert(!p.el.retry.hidden);assert.equal(p.checks.length,3);await p.submit();assert(!p.posts.length);
+});
+for (const code of ['600010','300030'])test('Turnstile '+code+' requires an explicit retry and a fresh valid result',async()=>{
+ const p=await page();p.consent();p.loaded();
+ const rejected=p.checks[0];
+ assert.equal(rejected.retry,'never');
+ rejected['error-callback'](code);
+ await flush();
+ assert.equal(p.checks.length,1);assert.equal(p.el.retry.hidden,false);assert.equal(p.el.verificationHelp.hidden,false);
+ assert.match(p.el.note.textContent,/Xác minh lại/);assert(p.el.note.textContent.includes(code));
+ p.el.lang.onclick();assert.match(p.el.note.textContent,/Restart verification/);
+ assert.equal(p.checks.length,1);
+ rejected.callback('late');await p.submit();assert(p.el.send.disabled);assert.equal(p.posts.length,0);
+ p.el.retry.onclick();p.el.retry.onclick();
+ assert.equal(p.checks.length,2);assert(p.el.retry.hidden);assert(p.el.verificationHelp.hidden);
+ assert(!p.el.note.textContent.includes(code));assert(p.el.send.disabled);
+ rejected.callback('obsolete');await p.submit();assert.equal(p.posts.length,0);
+ p.checks[1].callback('fresh');assert(!p.el.send.disabled);await p.submit();
+ assert.equal(p.posts.length,1);assert.equal(p.posts[0].turnstileToken,'fresh');
+});
+test('withdrawing consent hides recovery and invalidates the old callback',async()=>{
+ const p=await page();p.consent();p.loaded();p.checks[0]['error-callback']('600010');
+ p.consent(false);p.el.retry.onclick();p.checks[0].callback('late');await p.submit();
+ assert(p.el.send.disabled);assert(p.el.retry.hidden);assert(p.el.verificationHelp.hidden);
+ assert.equal(p.checks.length,1);assert.equal(p.posts.length,0);
 });

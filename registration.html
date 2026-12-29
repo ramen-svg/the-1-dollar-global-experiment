@@ -47,6 +47,11 @@ input[type=checkbox]{margin:3px 0 0;width:19px;height:19px;flex:none;accent-colo
 .cta{background:var(--ink);color:white;display:block;width:100%;padding:14px 6px;min-height:51px;border-radius:3px;margin-top:17px}
 .cta:enabled:hover{background:#285647}
 #retry,.inline{font-weight:700;font-size:15px;text-decoration:underline;min-height:44px}
+#retry:not([hidden]){display:block;border:1px solid var(--ink);width:100%;border-radius:3px;text-decoration:none;padding:10px 14px}
+#retry:hover{background:#f0f4ef}
+#verificationHelp{margin:14px 0 3px;border-left:3px solid #c66328;padding:12px 15px;background:#fbf6e9;font-size:14px}
+#verificationHelp a{display:inline-block;font-weight:bold;margin:8px 0 2px}
+#note[data-warn=true]{color:#8c3a18}
 #success{padding:12px 0}
 #url{resize:vertical;display:block;width:100%;border:1px solid #abbab4;margin:12px auto;padding:9px;font-size:15px;border-radius:3px;overflow-wrap:anywhere}
 #skip{display:inline-block;margin-top:13px;font-size:14px;font-weight:700;min-height:26px}
@@ -93,6 +98,10 @@ footer{font-size:14px;padding:0 0 24px;gap:18px;flex-wrap:wrap}
 <label class="trap" aria-hidden="true">Leave empty<input type="text" name="website" id="bait" autocomplete="off" tabindex="-1"></label>
 <div id="security"></div><button id="send" class="cta" disabled data-v="Đăng ký miễn phí">Join for free</button><p class="caption" role="status" id="note"></p><button type="button" class="inline" hidden id="retry" data-v="Thử lại">Try again</button><a class="inline" hidden id="previewLink" href="https://feature-free-participation-s.the-1-dollar-global-experiment.pages.dev/#join" data-v="Thử biểu mẫu ban đầu">Open original form</a></form>
 
+<div id="verificationHelp" hidden>
+<p data-v="Nếu vẫn gặp lỗi, hãy kiểm tra xem trình duyệt đã cập nhật và có cho phép JavaScript hay chưa. Bạn có thể gửi mã lỗi ở trên để được hỗ trợ.">If verification still fails, check that your browser is up to date and JavaScript is enabled. You can share the error code above when requesting help.</p>
+<a href="https://developers.cloudflare.com/turnstile/troubleshooting/client-side-errors/error-codes/#troubleshooting" rel="noopener noreferrer" target="_blank" data-v="Hướng dẫn của Cloudflare ↗">Cloudflare troubleshooting ↗</a>
+</div>
 <div id="success" hidden>
 <label for="url" data-v="Liên kết mời của bạn">Your invitation link</label>
 <textarea id="url" readonly rows="3" dir="ltr"></textarea>
@@ -116,7 +125,7 @@ const messages={
  consent:['Select the box above to start Cloudflare verification.','Đánh dấu ô đồng ý ở trên để bắt đầu xác minh Cloudflare.'],
  script:['Loading the security check…','Đang tải bước xác minh…'],
  expired:['The security check expired. Start a new check below.','Phiên xác minh đã hết hạn. Bạn có thể xác minh lại bên dưới.'],
- rejected:['Cloudflare couldn’t verify this session. Registration hasn’t been sent. You can still share the public link.','Cloudflare chưa xác minh được phiên này. Trang chưa gửi đăng ký. Bạn vẫn có thể chia sẻ liên kết chung.'],
+ rejected:['Cloudflare could not verify this browser. No registration was sent. Select “Restart verification” below.','Cloudflare chưa xác minh được trình duyệt. Yêu cầu đăng ký chưa được gửi. Hãy nhấn “Xác minh lại” bên dưới.'],
  setup:['Verification is unavailable at this address. You can still use the public link.','Không thể xác minh tại đây. Bạn vẫn có thể dùng liên kết chung.'],
  unavailable:['We couldn’t load the security check. Please check your connection.','Không tải được bước xác minh. Hãy kiểm tra kết nối mạng.'],
  configError:['Couldn’t load registration settings. Check your connection.','Chưa tải được cấu hình đăng ký. Hãy kiểm tra kết nối mạng.'],
@@ -130,7 +139,10 @@ function render(){
  $('send').textContent=done?tr('Joined ✓','Đã tham gia ✓'):busy?tr('Joining…','Đang đăng ký…'):tr('Join for free','Đăng ký miễn phí');
  $('note').textContent=tr(...messages[mode==='ready'&&$('agree').checked?'confirmed':mode]);
  if(code)$('note').textContent+=' ('+tr('Code ','Mã ')+code+')';
- $('retry').hidden=!['expired','unavailable','error','failed','denied','configError'].includes(mode);
+ $('retry').hidden=!['expired','unavailable','error','failed','denied','configError','rejected'].includes(mode);
+ $('note').dataset.warn=String(!$('retry').hidden||mode==='setup');
+ $('verificationHelp').hidden=!['rejected','unavailable','error'].includes(mode);
+ $('retry').setAttribute('aria-describedby','note');
  $('retry').textContent=mode==='configError'?tr('Reload settings','Tải lại cấu hình'):tr('Restart verification','Xác minh lại');
  $('previewLink').hidden=!['setup','configError','closed'].includes(mode);
  $('success').hidden=!personal;
