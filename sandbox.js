@@ -40,6 +40,7 @@ const messages={
 };
 function redraw(){
  updateAmount();
+ $('back').href=vi?'/?lang=vi#plan':'/#plan';
  document.documentElement.lang=vi?'vi':'en';$('lang').textContent=vi?'English':'Tiếng Việt';
  fields.forEach(e=>e.innerHTML=e.dataset[vi?'vi':'en']);
  $('state').textContent=state?messages[state][vi?1:0].replace('{amount}',amount):'';
