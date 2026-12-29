@@ -80,3 +80,11 @@ for(const state of ['success','cancel','mismatch','pending'])test('shared sandbo
  assert.equal(count,state==='cancel'?0:1);
  assert(el('state').textContent.includes(state==='success'?'đã xác nhận 9.25':state==='cancel'?'Đã hủy':'Chưa xác nhận'))
 });
+test('reset amount is available before order creation and hidden after the order starts',async()=>{
+ const {el,opts}=ui();
+ assert(el('editAmount').hidden);
+ await el('start').onclick();assert.equal(el('editAmount').hidden,false);
+ await opts().createOrder({},{order:{create:async()=>orderId}});
+ assert(el('editAmount').hidden);
+ opts().onCancel();assert(el('editAmount').hidden);assert(!el('again').hidden);
+});

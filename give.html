@@ -165,6 +165,10 @@ body{overflow-wrap:anywhere}
 html[lang=vi] .test h1{font-size:clamp(38px,4.5vw,68px)}
 .test h2{font-size:clamp(28px,2.6vw,36px);margin-block:10px}
 .ticket{border-radius:5px;border-top:4px solid var(--moss)}
+#quick{display:block;margin:20px 0 8px}
+#setup{border:0;padding:0;margin:10px 0 0}
+#setup summary{font-size:15px;padding:14px 0 8px;border-top:1px solid var(--line);gap:15px}
+#setup summary::after{flex:none}
 #probe{font-weight:bold;text-align:center;color:var(--moss);border:1px solid var(--moss);border-radius:4px;width:100%;padding:12px;margin:10px 0}
 #probeState{font-size:14px;font-weight:bold;margin-bottom:10px}
 #probeState:empty,#idError:empty{display:none}
@@ -213,12 +217,17 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 <section class="ticket" aria-label="PayPal Donate">
 <small id="label">PayPal Donate</small>
 <h2 id="title" data-vi="Kiểm tra trạng thái">Checking availability</h2>
+<p id="fallback" class="fine"><a href="/give" data-vi="Tải lại nếu trang chưa phản hồi">Reload if the page does not respond</a></p>
 <noscript>JavaScript is required. / Vui lòng bật JavaScript.</noscript>
 <div id="notice" role="status"></div>
 <div id="demo" hidden>
-<p class="fine" data-vi="Chưa có tài khoản thử? Bạn có thể tải thư viện PayPal để kiểm tra kết nối. Không cần đăng nhập hay chuyển tiền.">No test account yet? Check whether the PayPal library loads in this browser. No sign-in or payment required.</p>
+<a class="start" id="quick" href="/checkout" data-vi="Thử chọn số tiền, không cần mã →">Try an amount without an ID →</a>
+<p class="fine" data-vi="Bạn cũng có thể kiểm tra xem trình duyệt có tải được PayPal Donate hay không. Không cần đăng nhập.">You can also check whether PayPal Donate loads in this browser without signing in.</p>
 <button type="button" id="probe" aria-describedby="probeState" data-vi="Kiểm tra kết nối PayPal">Check PayPal connection</button>
 <div id="probeState" role="status"></div>
+</div>
+<details id="setup" hidden>
+<summary id="advanced" data-vi="Tôi có mã người nhận Sandbox">I have a Sandbox recipient ID</summary>
 <div id="inputRow">
 <label for="accountType" data-vi="Loại tài khoản nhận trong Sandbox">Sandbox recipient account</label>
 <select id="accountType"><option value="personal" data-vi="Cá nhân · Payer ID">Personal · Payer ID</option><option value="business" data-vi="Doanh nghiệp · mã nút">Business · Button ID</option></select>
@@ -229,15 +238,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 <p class="fine" data-vi="Chỉ dùng mã công khai của người nhận thử. Đừng nhập email, thông tin đăng nhập, khóa API hoặc mã của tài khoản thật.">Only use a public test recipient ID. Never enter emails, passwords, API keys or live account details.</p>
 <p class="fine"><a href="https://www.sandbox.paypal.com/donate/buttons" rel="noreferrer noopener" target="_blank" data-vi="Tạo nút Donate trong Sandbox ↗">Create a Sandbox Donate button ↗</a></p>
 </div>
-</div>
 <div id="check" hidden>
 <p class="fine" data-vi="Trước khi xác nhận, kiểm tra tên người nhận, số tiền, tiền tệ và tùy chọn một lần trên PayPal. Nếu thông tin khác dự kiến, hãy đóng cửa sổ.">Check the recipient, amount, currency and one-time option on PayPal before confirming. Close the window if anything differs.</p>
 <p class="fine" data-vi="Khi tiếp tục, trình duyệt sẽ kết nối với PayPal. Website không yêu cầu thông tin thẻ.">Continuing connects your browser to PayPal. This website never asks for card details.</p>
 <button class="start" id="connect" disabled>PayPal</button><div id="pay" hidden></div>
 </div>
 <p id="state" role="status"></p>
+</details>
 <a class="back" id="alt" href="/#forward" data-vi="Chia sẻ miễn phí →">Share for free →</a>
 </section>
 </main>
 <footer><div class="wrap"><span>The $1 Global Experiment</span><a id="policy" href="/#dataPolicy" data-vi="Quyền riêng tư">Privacy</a></div></footer>
-<script src="/giving.js"></script></body></html>
+<script src="/giving.js?v=donate-3"></script></body></html>

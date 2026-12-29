@@ -130,3 +130,30 @@ test('sealed recipient, environment separation and late shutdown also apply to P
  const t=await page(preview,[{mode:'sandbox',payerId:personal}]);assert(t.node('inputRow').hidden);
  await t.node('connect').onclick();assert.equal(t.options[0].env,'sandbox');assert.equal(t.options[0].business,personal);
 });
+test('the no-ID path preserves language and drops all incoming identifiers',async()=>{
+ const p=await page();
+ assert.equal(p.node('quick').href,'/checkout?lang=vi');
+ assert(!p.node('advanced').hidden);assert(!p.node('setup').open);
+ p.node('lang').onclick();assert.equal(p.node('quick').href,'/checkout');
+ assert.equal(p.scripts.length,0);
+ const ready=await page(preview,[{mode:'sandbox',payerId:personal}]);
+ assert(ready.node('advanced').hidden);assert(ready.node('setup').open);
+ const closed=await page(live,[]);assert(closed.node('demo').hidden);assert(closed.node('setup').hidden);
+});
+test('a cached document cannot start a payment with a newer script',()=>{
+ const els={title:{},notice:{}};
+ vm.runInNewContext(source('giving.js'),{document:{getElementById:id=>els[id]||null}});
+ assert.match(els.title.textContent,/tải lại/);
+ assert.match(els.notice.textContent,/Chưa bắt đầu/);
+});
+test('the payment templates include every required control and unique IDs',()=>{
+ for(const [template,script] of [['give','giving'],['checkout','sandbox']]){
+  const html=source(template+'.html'),js=source(script+'.js');
+  const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(ids.length,new Set(ids).size);
+  for(const [,id] of js.matchAll(/(?:by|\$)\('([^']+)'\)/g))assert(ids.includes(id),id);
+  assert(html.includes('src="/'+script+'.js?v='));
+  assert(!html.includes('src="https://www.paypal'));
+  assert(html.includes('name="referrer" content="no-referrer"'));
+ }
+});

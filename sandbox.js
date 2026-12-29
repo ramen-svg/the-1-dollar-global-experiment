@@ -45,6 +45,7 @@ const messages={
 };
 function redraw(){
  updateAmount();
+ if($('editAmount'))$('editAmount').hidden=state!=='ready'||finished||pending||!!order;
  $('donateTest').href=vi?'/give?lang=vi':'/give';
  $('back').href=vi?'/?lang=vi#plan':'/#plan';
  document.documentElement.lang=vi?'vi':'en';$('lang').textContent=vi?'English':'Tiếng Việt';
@@ -58,6 +59,9 @@ function finish(next){
 }
 $('lang').onclick=()=>{vi=!vi;redraw()};
 $('again').onclick=()=>location.replace('/checkout'+(vi?'?lang=vi':''));
+if($('editAmount'))$('editAmount').onclick=()=>{
+ if(state==='ready'&&!finished&&!pending&&!order)$('again').onclick();
+};
 redraw();
 async function api(body){
  const opt={cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(40000)};

@@ -2,6 +2,13 @@
 (()=>{
  'use strict';
  const by=id=>document.getElementById(id);
+ // During deployment a cached document can outlive its matching script.
+ // Never initialize the provider against a partial or stale checkout.
+ if(!by('setup')||!by('probe')||!by('accountType')||!by('quick')){
+  by('title').textContent='Please reload this page / Vui lòng tải lại trang';
+  by('notice').textContent='No payment started. / Chưa bắt đầu thanh toán.';
+  return;
+ }
  const copy=Array.from(document.querySelectorAll('[data-vi]'));
  copy.forEach(el=>el.dataset.en=el.innerHTML);
  const preview=location.origin==='https://postcards.the-1-dollar-global-experiment.pages.dev';
@@ -44,6 +51,10 @@
   const sandbox=mode==='sandbox',live=mode==='production';
   by('demo').hidden=!sandbox;
   by('terms').hidden=!live;
+  by('fallback').hidden=mode!=='loading';
+  by('setup').hidden=!active();
+  by('advanced').hidden=!manual();
+  if(!manual())by('setup').open=active();
   by('check').hidden=!active();
   by('probe').disabled=!sandbox||step!=='idle'||probe==='pending'||probe==='connected';
   by('probeState').textContent=txt(...checks[probe]);
@@ -67,8 +78,7 @@
   if(sandbox){
    by('title').textContent=txt('Test a donation','Thử đóng góp');
    by('notice').textContent=txt('Test funds only. No real payments. Use a Sandbox buyer account.','Chỉ dùng tài khoản thử Sandbox. Không nhận tiền thật.');
-   by('alt').href='/checkout'+(vi?'?lang=vi':'');
-   by('alt').textContent=txt('Try an amount without an ID →','Thử chọn số tiền khi chưa có mã →');
+   by('quick').href='/checkout'+(vi?'?lang=vi':'');
   }else if(live){
    for(const f of fields)by(f).textContent=cfg.details[key][f];
    by('title').textContent=txt('One-time contribution','Đóng góp một lần');
