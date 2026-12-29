@@ -50,7 +50,12 @@ input[type=checkbox]{margin:3px 0 0;width:19px;height:19px;flex:none;accent-colo
 #retry:not([hidden]){display:block;border:1px solid var(--ink);width:100%;border-radius:3px;text-decoration:none;padding:10px 14px}
 #retry:hover{background:#f0f4ef}
 #verificationHelp{margin:14px 0 3px;border-left:3px solid #c66328;padding:12px 15px;background:#fbf6e9;font-size:14px}
-#verificationHelp a{display:inline-block;font-weight:bold;margin:8px 0 2px}
+#verificationHelp a{display:block;width:fit-content;max-width:100%;font-weight:bold;padding:10px 0;line-height:1.5}
+#verificationHelp a:first-of-type{margin-top:8px}
+#verificationHelp p+p{margin-top:8px}
+#retry[data-secondary=true]{padding:6px 0;border:none;text-align:left;text-decoration:underline;font-size:14px}
+#retry[data-secondary=true]:hover{background:transparent}
+#securityHelp{font-size:13px;color:#506159}
 #note[data-warn=true]{color:#8c3a18}
 #success{padding:12px 0}
 #url{resize:vertical;display:block;width:100%;border:1px solid #abbab4;margin:12px auto;padding:9px;font-size:15px;border-radius:3px;overflow-wrap:anywhere}
@@ -98,9 +103,10 @@ footer{font-size:14px;padding:0 0 24px;gap:18px;flex-wrap:wrap}
 <label class="trap" aria-hidden="true">Leave empty<input type="text" name="website" id="bait" autocomplete="off" tabindex="-1"></label>
 <div id="security"></div><button id="send" class="cta" disabled data-v="Đăng ký miễn phí">Join for free</button><p class="caption" role="status" id="note"></p><button type="button" class="inline" hidden id="retry" data-v="Thử lại">Try again</button><a class="inline" hidden id="previewLink" href="https://feature-free-participation-s.the-1-dollar-global-experiment.pages.dev/#join" data-v="Thử biểu mẫu ban đầu">Open original form</a></form>
 
-<div id="verificationHelp" hidden>
-<p data-v="Nếu vẫn gặp lỗi, hãy kiểm tra xem trình duyệt đã cập nhật và có cho phép JavaScript hay chưa. Bạn có thể gửi mã lỗi ở trên để được hỗ trợ.">If verification still fails, check that your browser is up to date and JavaScript is enabled. You can share the error code above when requesting help.</p>
-<a href="https://developers.cloudflare.com/turnstile/troubleshooting/client-side-errors/error-codes/#troubleshooting" rel="noopener noreferrer" target="_blank" data-v="Hướng dẫn của Cloudflare ↗">Cloudflare troubleshooting ↗</a>
+<div id="verificationHelp" hidden tabindex="-1">
+<p data-v="Nếu xác minh thất bại, hãy kiểm tra trình duyệt trước khi thử tiếp. Cloudflare không hỗ trợ xác minh thật trong trình duyệt tự động.">If verification fails, check your browser before trying again. Cloudflare does not support live verification in automated browsers.</p>
+<a id="browserCheck" href="https://debug.challenges.cloudflare.com/" target="_blank" rel="noopener noreferrer" data-v="Kiểm tra trình duyệt với Cloudflare ↗">Check your browser with Cloudflare ↗</a>
+<p id="securityHelp" data-v="Công cụ mở ở thẻ mới. Trang đăng ký không gửi kèm mã mời. Nếu cần hỗ trợ, chỉ chia sẻ tên mục có cảnh báo và mã lỗi.">This opens a new tab without your invitation code. For help, share just the affected check and error code.</p>
 </div>
 <div id="success" hidden>
 <label for="url" data-v="Liên kết mời của bạn">Your invitation link</label>
@@ -121,10 +127,12 @@ const ui=[...document.querySelectorAll('[data-v]')];ui.forEach(e=>e.dataset.en=e
 const campaign="https://postcards.the-1-dollar-global-experiment.pages.dev/";
 let vi=false,personal='',token='',busy=false,done=false,widget=null,mode='loading',siteKey='',attempt=0,code='',scriptNode=null;
 const tr=(a,b)=>vi?b:a;
+let rejectionCount=0;
 const messages={
  consent:['Select the box above to start Cloudflare verification.','Đánh dấu ô đồng ý ở trên để bắt đầu xác minh Cloudflare.'],
  script:['Loading the security check…','Đang tải bước xác minh…'],
  expired:['The security check expired. Start a new check below.','Phiên xác minh đã hết hạn. Bạn có thể xác minh lại bên dưới.'],
+ repeated:['Cloudflare could not verify this browser again. No registration was sent. Check browser compatibility below before another attempt.','Cloudflare vẫn chưa xác minh được. Đăng ký chưa được gửi. Hãy kiểm tra trình duyệt ở mục bên dưới trước khi thử tiếp.'],
  rejected:['Cloudflare could not verify this browser. No registration was sent. Select “Restart verification” below.','Cloudflare chưa xác minh được trình duyệt. Yêu cầu đăng ký chưa được gửi. Hãy nhấn “Xác minh lại” bên dưới.'],
  setup:['Verification is unavailable at this address. You can still use the public link.','Không thể xác minh tại đây. Bạn vẫn có thể dùng liên kết chung.'],
  unavailable:['We couldn’t load the security check. Please check your connection.','Không tải được bước xác minh. Hãy kiểm tra kết nối mạng.'],
@@ -137,13 +145,18 @@ function render(){
 
  $('send').disabled=busy||done||!token||!$('agree').checked;$('agree').disabled=busy||done||local||!siteKey||mode==='closed';
  $('send').textContent=done?tr('Joined ✓','Đã tham gia ✓'):busy?tr('Joining…','Đang đăng ký…'):tr('Join for free','Đăng ký miễn phí');
- $('note').textContent=tr(...messages[mode==='ready'&&$('agree').checked?'confirmed':mode]);
+ const repeated=mode==='rejected'&&rejectionCount>=2;
+ const notice=repeated?'repeated':mode==='ready'&&$('agree').checked?'confirmed':mode;
+ $('note').textContent=tr(...messages[notice]);
  if(code)$('note').textContent+=' ('+tr('Code ','Mã ')+code+')';
  $('retry').hidden=!['expired','unavailable','error','failed','denied','configError','rejected'].includes(mode);
  $('note').dataset.warn=String(!$('retry').hidden||mode==='setup');
  $('verificationHelp').hidden=!['rejected','unavailable','error'].includes(mode);
  $('retry').setAttribute('aria-describedby','note');
+ $('retry').dataset.secondary=String(repeated);
+ $('browserCheck').setAttribute('aria-describedby','note securityHelp');
  $('retry').textContent=mode==='configError'?tr('Reload settings','Tải lại cấu hình'):tr('Restart verification','Xác minh lại');
+ if(repeated)$('retry').textContent=tr('Retry after checking the browser','Xác minh lại sau khi kiểm tra');
  $('previewLink').hidden=!['setup','configError','closed'].includes(mode);
  $('success').hidden=!personal;
  $('skip').textContent=done?tr('Share the public link instead →','Chia sẻ liên kết chung →'):tr('Use a public link without registering →','Dùng liên kết chung, không đăng ký →');
@@ -201,13 +214,14 @@ function clearCheck(){
 function beginCheck(){
  if(!siteKey||busy||done)return;
  clearCheck();
- if(!$('agree').checked)return set('consent');
+ if(!$('agree').checked){rejectionCount=0;return set('consent')}
  const current=attempt;
  const active=()=>attempt===current&&!busy&&!done&&$('agree').checked;
  const fail=(state,value='')=>{
    if(!active()||!['wait','ready','script'].includes(mode))return true;
    token='';
    code=/^\d{6}$/.test(String(value))?String(value):'';
+   if(state==='rejected')rejectionCount++;
    set(state);
    return true;
  };
@@ -218,7 +232,7 @@ function beginCheck(){
      widget=window.turnstile.render($('security'),{
        sitekey:siteKey,action:'participate',size:'flexible',language:vi?'vi':'en',
        retry:'never','refresh-expired':'never','refresh-timeout':'never',
-       callback:v=>{if(!active()||!v||mode!=='wait')return;code='';token=v;set('ready')},
+       callback:v=>{if(!active()||!v||mode!=='wait')return;rejectionCount=0;code='';token=v;set('ready')},
        'expired-callback':()=>fail('expired'),
        'timeout-callback':()=>fail('expired'),
        'error-callback':value=>{

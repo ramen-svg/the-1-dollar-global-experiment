@@ -80,3 +80,21 @@ test('withdrawing consent hides recovery and invalidates the old callback',async
  assert(p.el.send.disabled);assert(p.el.retry.hidden);assert(p.el.verificationHelp.hidden);
  assert.equal(p.checks.length,1);assert.equal(p.posts.length,0);
 });
+test('a second 600010 points to the official check and stops repeated challenges without sending identifiers',async()=>{
+ const p=await page();p.consent();p.loaded();
+ p.checks[0]['error-callback']('600010');p.checks[0]['error-callback']('600010');
+ assert.equal(p.el.retry.hidden,false);
+ p.el.retry.onclick();
+ p.checks[1]['error-callback']('600010');await flush();
+ assert.equal(p.el.retry.hidden,false);assert.equal(p.el.verificationHelp.hidden,false);
+ assert.match(p.el.retry.textContent,/sau khi kiểm tra/);
+ assert.match(p.el.note.textContent,/kiểm tra trình duyệt/);
+ assert.doesNotMatch(p.el.note.textContent,/ABCDEF1234|private/);
+ p.el.lang.onclick();assert.match(p.el.note.textContent,/compatibility/);
+ p.checks[1].callback('late');await p.submit();
+ assert.equal(p.checks.length,2);assert.equal(p.posts.length,0);assert(p.el.send.disabled);
+ assert.deepEqual(p.requests,['/api/config']);
+ const link=html.match(/<a id="browserCheck"[^>]*>/)[0];
+ assert(link.includes('href="https://debug.challenges.cloudflare.com/"'));
+ assert(link.includes('rel="noopener noreferrer"'));
+});
