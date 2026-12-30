@@ -52,3 +52,55 @@ for(const condition of ['failed','cancel'])test(condition+' never writes clipboa
  assert.equal(nodes.shareBtn.disabled,false);assert.deepEqual(clipboard,[]);
  if(condition==='failed')assert.match(nodes.toast.textContent,/PNG/);
 });
+
+// Exercise the inline form on the release origin with a fake provider and local responses.
+const main='https://the-1-dollar-global-experiment.pages.dev/';
+async function register(shareUrl,alreadyRegistered=false){
+ const nodes={},copied=[],sent=[],posts=[];
+ for(const [,id] of html.matchAll(/ id="([^"]+)"/g))nodes[id]={dataset:{},setAttribute(){},addEventListener(){},replaceChildren(){},value:''};
+ nodes.postcard.getContext=()=>new Proxy({measureText:t=>({width:t.length*30})},{get:(o,k)=>o[k]||(()=>{})});
+ let challenge;
+ const ctx={
+  document:{getElementById:id=>nodes[id],documentElement:{},querySelectorAll:s=>s==='[data-copy]'?[nodes.inviteCopy]:[],createElement:()=>({dataset:{}})},
+  location:new URL(main+'?ref=INCOMING22&private=private&lang=vi#participation'),
+  navigator:{clipboard:{writeText:async value=>copied.push(value)},share:async value=>sent.push(value)},
+  turnstile:{render:(id,options)=>{challenge=options;return 1},remove(){}},
+  URL,URLSearchParams,AbortSignal,setTimeout(){},clearTimeout(){},
+  fetch:async(path,options)=>{
+   if(path==='/api/config')return Response.json({registrationEnabled:true,turnstileSiteKey:'local-test'});
+   if(path==='/api/stats')return Response.json({ok:true,registeredBrowsers:1,referredRegistrations:1});
+   assert.equal(path,'/api/participate');
+   posts.push(JSON.parse(options.body));
+   return Response.json({ok:true,alreadyRegistered,registeredBrowsers:1,referralCode:'MYLINK2345',shareUrl});
+  }
+ };
+ ctx.window=ctx;
+ vm.runInNewContext(script,ctx);await new Promise(r=>setImmediate(r));
+ assert(nodes.personalInvite.hidden);assert(nodes.send.disabled);
+ await nodes.personalCopy.onclick();assert.equal(copied.length,0);
+ nodes.agree.checked=true;nodes.agree.onchange();challenge.callback('mock');
+ await nodes.form.onsubmit({preventDefault(){}});
+ assert.equal(posts.length,1);assert.equal(posts[0].referralCode,'INCOMING22');
+ return {nodes,copied,sent};
+}
+for(const existing of [false,true])test('only the dedicated invite carries a code, existing browser = '+existing,async()=>{
+ const {nodes,copied,sent}=await register(main+'?ref=MYLINK2345&private=discard#join',existing);
+ assert.equal(nodes.personalInvite.hidden,false);
+ assert.equal(nodes.personalURL.value,main+'?lang=vi&ref=MYLINK2345#participation');
+ await nodes.personalCopy.onclick();
+ assert.equal(copied.shift(),nodes.personalURL.value);
+ await nodes.inviteCopy.onclick();assert.equal(copied.shift(),main+'?lang=vi#participation');
+ nodes.answer.value='a cup of tea';nodes.answer.oninput();
+ await nodes.caption.onclick();assert.doesNotMatch(copied.shift(),/ref=|private|MYLINK2345|INCOMING22/);
+ await nodes.shareBtn.onclick();assert.equal(sent[0].url,main+'?utm_source=share&lang=vi#share');
+ nodes.lang.onclick();assert.equal(nodes.personalURL.value,main+'?ref=MYLINK2345#participation');
+ await nodes.inviteCopy.onclick();assert.equal(copied.shift(),main+'#participation');
+});
+test('invalid or conflicting invitation links leave the public option available',async()=>{
+ for(const bad of ['https://example.org/?ref=MYLINK2345',main+'?ref=MYLINK2345&ref=OTHER12345',main+'?ref=OTHER12345',main+'?ref=short',main+'other?ref=MYLINK2345']){
+  const {nodes,copied}=await register(bad);
+  assert(nodes.personalInvite.hidden);assert.equal(nodes.personalURL.value,'');
+  await nodes.personalCopy.onclick();assert.equal(copied.length,0);
+  await nodes.inviteCopy.onclick();assert.equal(copied.shift(),main+'?lang=vi#participation');
+ }
+});

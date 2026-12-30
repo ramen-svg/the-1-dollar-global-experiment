@@ -89,7 +89,10 @@ details p{padding:14px 0 18px;color:var(--muted)}
 .choices button{width:100%;font-size:clamp(22px,2.15vw,32px);letter-spacing:-.03em;line-height:1.32;padding-block:20px}.choices button:hover,summary:hover{color:var(--rust)}
 #participation{margin-top:50px}#participation>summary{border:none;padding-bottom:0}#participation .split{margin-top:20px}
 .counts{gap:30px;flex-wrap:wrap}.counts b{display:block;font-size:37px}.counts span{font-size:14px}
-#form{border-left:2px solid var(--line);padding-left:30px}
+#form{border-left:2px solid var(--line);padding-left:30px;min-width:0}
+#personalInvite{margin-top:18px}
+#personalURL{display:block;width:100%;resize:vertical;min-height:94px;padding:12px;margin-top:7px;border:1px solid #8a9e91;border-radius:3px;color:inherit;background:#fff;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+#personalCopy{width:100%;justify-content:center}
 #form .cta{margin-top:14px}#security{margin-top:14px}input[type=checkbox]{accent-color:var(--moss);width:18px;height:18px;vertical-align:middle;margin-right:10px}
 .trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 #share{background:#153a31;color:var(--paper)}
@@ -532,7 +535,13 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 </div>
 <form class="paper" id="form"><noscript>Turn on JavaScript to register. You can still share this page.</noscript><label><input type="checkbox" id="agree" autocomplete="off"><span data-v="Tôi đồng ý lưu cookie chứa mã ngẫu nhiên có chữ ký trong tối đa 12 tháng để tính một lượt đăng ký cho trình duyệt này.">I agree to a cookie that stores a random, signed ID for up to 12 months to count this browser once.</span></label>
 <label class="trap" aria-hidden="true">Leave empty<input type="text" name="website" id="bait" autocomplete="off" tabindex="-1"></label>
-<div id="security"></div><button id="send" class="cta" disabled data-v="Đăng ký miễn phí">Join for free</button><p class="caption" role="status" id="note"></p><button type="button" class="inline" hidden id="retry" data-v="Thử lại">Try again</button><a class="inline" hidden id="previewLink" href="https://feature-free-participation-s.the-1-dollar-global-experiment.pages.dev/#join" data-v="Mở bản Preview chính">Open main preview</a></form>
+<div id="security"></div><button id="send" class="cta" disabled data-v="Đăng ký miễn phí">Join for free</button><p class="caption" role="status" id="note"></p><button type="button" class="inline" hidden id="retry" data-v="Thử lại">Try again</button><a class="inline" hidden id="previewLink" href="#forward" data-v="Chia sẻ chung, không đăng ký →">Share without registering →</a>
+<div id="personalInvite" hidden>
+<label class="caption" for="personalURL" data-v="Liên kết mời riêng của bạn">Your invitation link</label>
+<textarea id="personalURL" rows="3" readonly spellcheck="false" autocomplete="off"></textarea>
+<button class="cta" type="button" id="personalCopy" data-v="Chép liên kết mời">Copy invitation link</button>
+<p class="caption" data-v="Chỉ liên kết này chứa mã mời của bạn. Bưu thiếp và liên kết chung không kèm mã.">Only this link contains your invitation code. Postcards and public links leave it out.</p>
+</div></form>
 </div></details>
 </section>
 <section id="share"><div class="wrap pad split"><div>
@@ -769,7 +778,7 @@ const messages={
  script:['Loading the security check…','Đang tải bước xác minh…'],
  expired:['The security check expired. Start a new check below.','Phiên xác minh đã hết hạn. Bạn có thể xác minh lại bên dưới.'],
  rejected:['Cloudflare couldn’t verify this session. Registration hasn’t been sent. You can still share the public link.','Cloudflare chưa xác minh được phiên này. Trang chưa gửi đăng ký. Bạn vẫn có thể chia sẻ liên kết chung.'],
- setup:['Verification is unavailable on this address. Please use the project’s main preview link.','Xác minh chưa khả dụng tại địa chỉ này. Hãy dùng đường dẫn Preview chính của dự án.'],
+ setup:['Registration is unavailable on this address. You can still share the public link.','Chưa thể đăng ký tại địa chỉ này. Bạn vẫn có thể chia sẻ liên kết chung.'],
  unavailable:['We couldn’t load the security check. Please check your connection.','Không tải được bước xác minh. Hãy kiểm tra kết nối mạng.'],
  configError:['Couldn’t load registration settings. Check your connection.','Chưa tải được cấu hình đăng ký. Hãy kiểm tra kết nối mạng.'],
  denied:['The server couldn’t confirm the security check. Please verify again.','Máy chủ chưa xác nhận được kết quả. Hãy xác minh lại.'],
@@ -786,8 +795,9 @@ function render(){
  if(code)$('note').textContent+=' ('+tr('Code ','Mã ')+code+')';
  $('retry').hidden=!['expired','unavailable','error','failed','denied','configError'].includes(mode);
  $('retry').textContent=mode==='configError'?tr('Reload settings','Tải lại cấu hình'):tr('Restart verification','Xác minh lại');
- $('previewLink').hidden=mode!=='setup'||base===fallback;
- if(personal)document.querySelectorAll('[data-copy]').forEach(b=>b.textContent=tr('Copy invite','Chép lời mời'));
+ $('previewLink').hidden=!['setup','closed','rejected','configError'].includes(mode);
+ $('personalInvite').hidden=!done||!personal;
+ $('personalURL').value=invitationURL();
 }
 function set(m){mode=m;render()}
 $('lang').onclick=()=>{vi=!vi;document.documentElement.lang=vi?'vi':'en';$('lang').textContent=vi?'EN':'VI';$('lang').setAttribute('aria-label',vi?'English':'Tiếng Việt');ui.forEach(e=>e.innerHTML=vi?e.dataset.v:e.dataset.en);const track=document.querySelectorAll("video")[0]?.textTracks?.[0];if(track)track.mode=vi?"showing":"disabled";render();drawCard();
@@ -800,7 +810,16 @@ $('lang').onclick=()=>{vi=!vi;document.documentElement.lang=vi?'vi':'en';$('lang
   if(u.href!==location.href&&!local)window.history.replaceState(null,'',u.href);
  }
 };
-const link=()=>personal||base;
+function invitationURL(){
+ if(!personal||!done)return '';
+ const u=new URL(base);
+ if(vi)u.searchParams.set('lang','vi');
+ u.searchParams.set('ref',personal);
+ u.hash='participation';
+ return u.href;
+}
+$('personalURL').onclick=()=>$('personalURL').select();
+$('personalCopy').onclick=()=>{const url=invitationURL();if(url)return copy(url)};
 let memoryMode=params.get('card')==='memory';
 const unsent={meal:'',dollar:''};
 function selectPostcard(memory){
@@ -814,8 +833,8 @@ function selectPostcard(memory){
 $('memoryLink').onclick=$('memoryChoice').onclick=()=>selectPostcard(true);
 $('dollarChoice').onclick=()=>selectPostcard(false);
 function postcardLink(){
- const u=new URL(link());
- if(!personal&&['https://postcards.the-1-dollar-global-experiment.pages.dev','https://the-1-dollar-global-experiment.pages.dev'].includes(location.origin)){
+ const u=new URL(base);
+ if(['https://postcards.the-1-dollar-global-experiment.pages.dev','https://the-1-dollar-global-experiment.pages.dev'].includes(location.origin)){
   u.searchParams.set('utm_source','share');
   if(vi)u.searchParams.set('lang','vi');
   if(memoryMode)u.searchParams.set('card','memory');
@@ -825,7 +844,7 @@ function postcardLink(){
 }
 function flash(t){clearTimeout(toastTimer);$('toast').textContent=t;toastTimer=setTimeout(()=>$('toast').textContent='',2600)}
 async function copy(text){try{await navigator.clipboard.writeText(text);$('manual').hidden=true;$('copyFallback').hidden=true;flash(tr('Copied!','Đã sao chép!'))}catch{$('copyFallback').hidden=false;const m=$('manual');m.hidden=false;m.value=text;m.focus();m.select();flash(tr('Select and copy the text below.','Chọn và chép nội dung bên dưới.'))}}
-document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(registrationLink?base+(vi?'?lang=vi':'')+'#participation':link()));
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(base+(vi?'?lang=vi':'')+'#participation'));
 function drawCard(){
  const input=$('answer'),cv=$('postcard');
  const answer=input.value.trim().replace(/\s+/gu,' ').replace(/[\u202A-\u202E\u2066-\u2069]/g,'');
@@ -968,7 +987,12 @@ async function start(){
 $('form').onsubmit=async e=>{e.preventDefault();if(done||busy||mode!=='ready'||!token||!$('agree').checked)return;busy=true;set('sending');
  try{const d=await get('participate',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({turnstileToken:token,referralCode,source:['youtube','instagram','tiktok','press','partner','share'].includes(source)?source:referralCode?'share':'direct',website:$('bait').value})});
  if(!d.ok)throw Error();done=true;busy=false;token='';$('security').hidden=true;
- if(d.shareUrl)try{const u=new URL(d.shareUrl,base);if(u.origin===location.origin&&u.searchParams.get('ref')){const clean=new URL(base);clean.searchParams.set('ref',u.searchParams.get('ref'));clean.hash='join';personal=clean.href}}catch{}
+ if(typeof d.shareUrl==='string')try{
+  const u=new URL(d.shareUrl,base);
+  const refs=u.searchParams.getAll('ref');
+  if(u.origin===location.origin&&u.pathname==='/'&&!u.username&&!u.password&&refs.length===1&&
+    /^[A-Za-z0-9]{8,12}$/.test(refs[0])&&(d.referralCode===undefined||d.referralCode===refs[0]))personal=refs[0];
+ }catch{}
  if(valid(d.registeredBrowsers)){latestTotal=d.registeredBrowsers;$('count').textContent=latestTotal.toLocaleString('en-US');}
  set(!personal?'missing':d.alreadyRegistered?'old':'new');counts()
  }catch(error){
