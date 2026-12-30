@@ -178,6 +178,7 @@ test('kitchen outreach uses an explicit click and a clean destination in both la
   await nodes.copy.onclick();
   const expected=(host===live?live:preview)+'/?'+(lang==='vi'?'lang=vi&':'')+'utm_source=partner#reply';
   assert.deepEqual(copied,['message\n\n'+expected]);
+  assert.equal(nodes.plain.value,copied[0]);assert(!nodes.manual.hidden);
  }
 });
 test('public support destinations and test pages stay separate',()=>{
@@ -188,4 +189,15 @@ test('public support destinations and test pages stay separate',()=>{
  assert(source('sandbox.js').includes('/donate-lab'));
  assert.doesNotMatch(source('giving.js'),/['"]production['"]/);
  assert.doesNotMatch(source('functions/api/giving.js'),/PAYPAL_LIVE_|GIVING_RELEASE/);
+});
+test('a denied clipboard opens a selectable message with its quote URL intact',async()=>{
+ const html=source('give.html');
+ const nodes={};
+ for(const [,id] of html.matchAll(/ id="([^"]+)"/g))nodes[id]={textContent:'estimate',focus(){this.focused=true},select(){this.selected=true}};
+ const document={documentElement:{},getElementById:id=>nodes[id]};
+ const location=new URL(preview+'/give?ref=PRIVATE');
+ vm.runInNewContext(html.split('<script>')[1].split('</script>')[0],{document,location,URLSearchParams,navigator:{}});
+ await nodes.copy.onclick();
+ assert(nodes.manual.open&&nodes.plain.focused&&nodes.plain.selected);
+ assert.equal(nodes.plain.value,'estimate\n\n'+preview+'/?utm_source=partner#reply');
 });

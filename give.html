@@ -13,7 +13,11 @@
 *{box-sizing:border-box}
 body{background:var(--paper);margin:0;color:var(--ink);font:16px/1.6 DM,Arial,sans-serif}
 a,button{font:inherit;color:inherit;text-underline-offset:4px}
-button{cursor:pointer}
+button,summary{cursor:pointer}
+#manual{margin-top:10px;font-size:14px}
+#manual summary{padding-block:6px;font-weight:700}
+#plain{display:block;resize:vertical;width:100%;min-height:190px;font:16px/1.55 DM,Arial,sans-serif;color:var(--ink);background:var(--paper);padding:12px;border:1px solid #637a72}
+#plain:focus-visible,summary:focus-visible{outline:3px solid var(--rust);outline-offset:2px}
 a:focus-visible,button:focus-visible{outline:3px solid var(--rust);outline-offset:4px}
 .shell{width:min(89%,1160px);margin:auto}
 header,footer,.brand,.row{display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -30,7 +34,7 @@ h1{margin:18px 0 20px}
 em{color:var(--rust)}
 .lead{font-size:clamp(16px,1.3vw,19px);max-width:46ch}
 figure{margin-top:26px}
-figure img{display:block;width:100%;height:auto;aspect-ratio:2.35;object-fit:cover;border-radius:3px}
+figure img{display:block;width:100%;height:auto;border-radius:3px}
 figcaption{font-size:12px;color:#47625b;margin-top:8px}
 aside{background:var(--white);padding:clamp(22px,3vw,40px);border:1px solid var(--line);border-top:4px solid var(--ink)}
 h2{font-size:clamp(27px,2.5vw,37px);margin:10px 0 16px}
@@ -47,7 +51,7 @@ footer{font-size:14px;border-top:1px solid var(--line);padding-block:24px;flex-w
  main{grid-template-columns:1fr;gap:24px;padding-block:30px}
  .brand{font-size:21px;gap:7px}.brand small{font-size:7.5px}.brand img{width:38px}
  h1{font-size:clamp(37px,8.5vw,52px);margin-block:12px 14px}
- figure{margin-top:20px}figure img{aspect-ratio:2.7}
+ section{display:contents}main{gap:16px}h1{margin:0}figure{order:2;margin-top:4px}
  aside{padding:20px}#message{font-size:14px;padding:14px}
  footer{gap:14px}
 }
@@ -65,7 +69,7 @@ footer{font-size:14px;border-top:1px solid var(--line);padding-block:24px;flex-w
 <p class="lead" data-vi="Mình muốn bắt đầu với 10 phần cơm trưa miễn phí. Trước khi hẹn ngày, mình cần biết bếp có thể nấu món gì, chi phí bao nhiêu và nên trao cơm ở đâu.">I’d like to start with ten free lunches. Before setting a date, I need a kitchen’s advice on the menu, cost and where the meals would help most.</p>
 <figure>
 <img src="/album-rice.webp" alt="A farmer among rice seedlings in Vietnam" id="rice" width="960" height="638">
-<figcaption><span data-vi="Ảnh tư liệu · Việt Nam, 2009">Archive · Vietnam, 2009</span> · <a href="https://commons.wikimedia.org/wiki/File:Paddy_field_in_Vietnam_with_farmer.jpg" rel="noreferrer">© Dennis G. Jarvis</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" rel="license noreferrer">CC BY-SA 2.0</a> · <span data-vi="Đã cắt khung khi hiển thị">Cropped for display</span></figcaption>
+<figcaption><span data-vi="Ảnh tư liệu · Việt Nam, 2009">Archive · Vietnam, 2009</span> · <a href="https://commons.wikimedia.org/wiki/File:Paddy_field_in_Vietnam_with_farmer.jpg" rel="noreferrer">© Dennis G. Jarvis</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" rel="license noreferrer">CC BY-SA 2.0</a></figcaption>
 </figure>
 </section>
 <aside>
@@ -74,6 +78,10 @@ footer{font-size:14px;border-top:1px solid var(--line);padding-block:24px;flex-w
 <p id="message" tabindex="0" data-vi="Chào anh chị, em muốn hỏi bếp mình có thể báo giá thử cho 10 phần cơm trưa để tặng miễn phí không ạ? Nếu được, anh chị cho em xin thực đơn, giá mỗi phần và phí giao. Đây chỉ là lời hỏi giá, chưa phải đơn đặt cơm. Em cảm ơn anh chị!">Hello! Could your kitchen give me an estimate for ten lunches to give away in Vietnam? A suggested menu, price per meal and delivery cost would really help. This is only a request for an estimate. Thank you!</p>
 <button id="copy" hidden type="button" data-vi="Chép lời nhắn và phiếu báo giá">Copy message and quote link</button>
 <p aria-live="polite" id="feedback"></p>
+<details id="manual" hidden>
+<summary id="plainTitle" data-vi="Xem và chép thủ công">View and copy manually</summary>
+<textarea id="plain" readonly aria-labelledby="plainTitle" spellcheck="false"></textarea>
+</details>
 <p class="note" data-vi="Bạn tự chọn nơi gửi. Bếp có thể chép báo giá và trả lời bạn trong cùng cuộc trò chuyện. Website không tự gửi tin nhắn.">You choose who to send it to. The kitchen can copy the estimate and reply in the same conversation. Nothing is sent automatically.</p>
 <a class="row" id="quote" href="/#reply"><span data-vi="Xem trước phiếu báo giá">Preview the quote form</span><span aria-hidden="true">↗</span></a>
 <a class="row" id="letter" href="/#kitchen"><span data-vi="Đọc thư ngỏ gửi bếp">Read the kitchen brief</span><span aria-hidden="true">↗</span></a>
@@ -99,16 +107,18 @@ footer{font-size:14px;border-top:1px solid var(--line);padding-block:24px;flex-w
  const base=location.origin===main?main:preview;
  const url=base+'/?'+(vi?'lang=vi&':'')+'utm_source=partner#reply';
  const message=by('message').textContent+'\n\n'+url;
+ by('plain').value=message;
+ by('plain').onclick=()=>by('plain').select();
+ by('manual').hidden=false;
  by('copy').hidden=false;
  by('copy').onclick=async()=>{
   try{
    await navigator.clipboard.writeText(message);
    by('feedback').textContent=vi?'Đã chép. Bạn có thể dán vào tin nhắn.':'Copied. Paste it into a message.';
   }catch{
-   by('message').textContent=message;
-   by('message').focus();
-   const range=document.createRange();range.selectNodeContents(by('message'));
-   const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+   by('manual').open=true;
+   by('plain').focus();
+   by('plain').select();
    by('feedback').textContent=vi?'Hãy chép phần đã chọn.':'Copy the selected text.';
   }
  };
