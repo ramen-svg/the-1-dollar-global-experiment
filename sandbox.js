@@ -46,7 +46,7 @@ const messages={
 function redraw(){
  updateAmount();
  if($('editAmount'))$('editAmount').hidden=state!=='ready'||finished||pending||!!order;
- $('donateTest').href=vi?'/give?lang=vi':'/give';
+ $('donateTest').href=vi?'/donate-lab?lang=vi':'/donate-lab';
  $('back').href=vi?'/?lang=vi#plan':'/#plan';
  document.documentElement.lang=vi?'vi':'en';$('lang').textContent=vi?'English':'Tiếng Việt';
  fields.forEach(e=>e.innerHTML=e.dataset[vi?'vi':'en']);

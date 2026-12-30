@@ -387,7 +387,7 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <section id="record"><div class="wrap pad"><div class="recordTop">
 <div><p class="eyebrow" data-v="Minh bạch &nbsp; / &nbsp; 02">Progress &nbsp; / &nbsp; 02</p>
 <h2 data-v="Từ dự định đến bữa cơm">From a plan to a plate</h2></div>
-<time datetime="2026-12-29" class="caption" data-v="Cập nhật ngày 29/12/2026">Updated 29 December 2026</time></div>
+<time datetime="2026-12-30" class="caption" data-v="Cập nhật ngày 30/12/2026">Updated 30 December 2026</time></div>
 <div class="split">
 <div class="roadmap">
 <ol>
@@ -407,6 +407,7 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <div><dt data-v="Kinh phí">Budget</dt><dd data-v="Chưa có báo giá">Awaiting quotes</dd></div>
 <div><dt data-v="Thời gian và địa điểm">Date and location</dt><dd data-v="Chưa ấn định">To be agreed</dd></div>
 </dl>
+<a href="/give" id="supportLink" class="textlink" data-v="Cùng tìm bếp cho 10 suất đầu tiên →">Help find a kitchen for the first ten meals →</a>
 <details><summary data-v="Sau buổi nấu, thông tin nào sẽ được công bố?">What will the report include?</summary><p data-v="Ngày tổ chức, số suất đã nấu và đã trao, chi thực tế theo từng khoản, chứng từ đã che thông tin cá nhân và xác nhận của bếp. Chúng mình sẽ giải thích chênh lệch với dự toán và cách xử lý phần dư nếu có.">The date, portions prepared and served, itemized costs, redacted receipts and the kitchen’s confirmation. We’ll explain differences from the estimate and account for any unused funds.</p></details>
 </div></div></div></section>
 <div id="journal" class="wrap">
@@ -776,6 +777,7 @@ const messages={
  wait:['Complete the security check to continue.','Hoàn tất bước xác minh để tiếp tục.'],ready:['Check the consent box to join.','Đánh dấu đồng ý để tham gia.'],confirmed:['Ready to join.','Sẵn sàng tham gia.'],
  error:['The security check could not finish. Please try again.','Chưa xác minh được. Vui lòng thử lại.'],sending:['Registering this browser…','Đang đăng ký trình duyệt…'],failed:['We couldn’t confirm registration. Try again.','Chưa xác nhận được đăng ký. Hãy thử lại.'],new:['Welcome! Your invitation link is ready.','Chào bạn! Liên kết mời của bạn đã sẵn sàng.'],old:['Already registered. Your invitation link is ready.','Đã đăng ký trước đó. Liên kết mời đã sẵn sàng.'],missing:['Registered. You can share the public link.','Đã đăng ký. Bạn có thể chia sẻ đường dẫn chung.']};
 function render(){
+ $('supportLink').href=vi?'/give?lang=vi':'/give';
  $('method').textContent=stats?tr('Invites are included in the total. We count browsers. The number of people may differ.','Lượt qua lời mời nằm trong tổng số. Số trình duyệt không tương đương số người.'):tr('Live counts unavailable. A dash means no data, not zero.','Chưa tải được số liệu. Dấu gạch biểu thị thiếu dữ liệu, không phải số 0.');
  if(!$('send'))return;
  $('send').disabled=busy||done||!token||!$('agree').checked;$('agree').disabled=busy||done||local||!siteKey||mode==='closed';

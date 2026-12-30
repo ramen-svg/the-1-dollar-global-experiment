@@ -8,6 +8,11 @@
   X-Robots-Tag: noindex, nofollow
   Content-Security-Policy: frame-ancestors 'self'
 
+/donate-lab
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+  Content-Security-Policy: frame-ancestors 'self'
+
 /checkout
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow

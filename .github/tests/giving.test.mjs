@@ -20,7 +20,7 @@ test('no public money flow via Preview, build aliases, partial configurations or
  assert.equal(req(live,data,'POST').status,405);
  assert.equal((await req(live,{...data,PAYPAL_SANDBOX_DONATE_BUTTON_ID:id}).json()).mode,'closed');
 });
-test('both languages, one recipient and a complete public disclosure are required',async()=>{
+test('legacy live settings stay closed even with complete disclosures',async()=>{
  for(const [lang,section] of Object.entries(details)){
   for(const k of Object.keys(section)){
    const d={...details,[lang]:{...section,[k]:''}};
@@ -33,13 +33,13 @@ test('both languages, one recipient and a complete public disclosure are require
  }
  const r=req(live,{...data,PAYPAL_SANDBOX_SECRET:'secret',GIVING_PUBLIC_DETAILS:JSON.stringify({...details,extra:'other'})});
  assert.equal(r.headers.get('cache-control'),'no-store');
- assert.deepEqual(await r.json(),{mode:'production',button:id,details});
+ assert.deepEqual(await r.json(),{mode:'closed'});
 });
 const source=name=>readFileSync(new URL('../../'+name,import.meta.url),'utf8');
-async function page(host=preview,configs=[{mode:'sandbox',button:null}],name='giving',failures=0){
+async function page(host=preview,configs=[{mode:'sandbox',button:null}],name='giving',failures=0,path='/donate-lab'){
  const calls=[],scripts=[],options=[],els={};
  const node=id=>els[id]??={dataset:{},value:'1',setAttribute(){}};
- const location=new URL(host+'/give?mode=production&lang=vi&token=omit');
+ const location=new URL(host+path+'?mode=production&lang=vi&token=omit');
  const ctx={location,URL,URLSearchParams,setTimeout,clearTimeout,AbortSignal,
   document:{documentElement:{},querySelectorAll:()=>[],getElementById:node,createElement:()=>({}),head:{appendChild:s=>{scripts.push(s.src);if(failures-->0)s.onerror();else s.onload()}}},
   PayPal:{Donation:{Button:opt=>{options.push(opt);return {render(s){assert.equal(s,'#pay')}}}}},
@@ -64,14 +64,12 @@ test('PayPal is loaded only by request, using an isolated test ID with no live c
  assert.equal(calls.length,1);assert.doesNotMatch(node('state').textContent,/1000|do-not-store/);
  assert.match(node('state').textContent,/Không chuyển tiền thật/);
 });
-test('live setup cannot start on preview and is rechecked before connecting',async()=>{
+test('the lab rejects live configuration, stale credentials and wrong hosts',async()=>{
  const cfg={mode:'production',button:id,details};
  for(const [origin,initial] of [[preview,cfg],[live,{mode:'sandbox',button:id}],[live,cfg]]){
-  const p=await page(origin,[initial]);await p.node('connect').onclick();assert(!p.scripts.length);
+  const p=await page(origin,[initial,initial]);await p.node('connect').onclick();await p.node('probe').onclick();
+  assert(!p.scripts.length);assert(p.node('setup').hidden);assert(p.node('demo').hidden);
  }
- const p=await page(live,[cfg,cfg]);p.node('testID').value='OTHERDEMO0002';await p.node('connect').onclick();
- assert.equal(p.options[0].env,'production');assert.equal(p.options[0].hosted_button_id,id);
- p.options[0].onComplete({st:'Completed',amt:'9000'});assert.match(p.node('state').textContent,/không xác nhận/);assert.equal(p.calls.length,2);
 });
 test('estimates use whole cents and do not change test totals or country plan',async()=>{
  const {node}=await page(preview,[],'sandbox');
@@ -84,7 +82,7 @@ const release={...data,PAYPAL_LIVE_DONATE_BUTTON_ID:undefined,PAYPAL_LIVE_PAYER_
 test('personal recipients are explicitly scoped, without email, secret or ambiguous fallback',async()=>{
  const env={...release,PAYPAL_SANDBOX_PAYER_ID:'TESTPAYER6789',PAYPAL_SANDBOX_SECRET:'not-for-display'};
  assert.deepEqual(await req(preview,env).json(),{mode:'sandbox',payerId:'TESTPAYER6789'});
- assert.deepEqual(await req(live,env).json(),{mode:'production',payerId:personal,details});
+ assert.deepEqual(await req(live,env).json(),{mode:'closed'});
  for(const value of ['test@mail.org','TESTPAYER0123','TESTPAYER23IO',personal+'Q','<invalid>']){
   assert.deepEqual(await req(live,{...release,PAYPAL_LIVE_PAYER_ID:value}).json(),{mode:'closed'});
   assert.deepEqual(await req(preview,{PAYPAL_SANDBOX_PAYER_ID:value}).json(),{mode:'closed'});
@@ -118,15 +116,15 @@ test('PayPal connectivity loads a single SDK on demand, recovers and never start
  node('accountType').value='personal';node('testID').value=personal;
  await node('connect').onclick();assert.equal(scripts.length,2);assert.equal(options.length,1);
 });
-test('sealed recipient, environment separation and late shutdown also apply to Payer IDs',async()=>{
+test('production cannot connect even with a previously valid Payer ID',async()=>{
  const cfg={mode:'production',payerId:personal,details};
  for(const [origin,initial,second] of [[live,cfg,{mode:'closed'}],[live,cfg,{...cfg,payerId:'TESTPAYER6789'}],[live,{...cfg,button:id}],[preview,cfg],[preview,{mode:'sandbox',button:id,payerId:personal}],[live,{mode:'sandbox',payerId:personal}]]){
   const p=await page(origin,[initial,second]);await p.node('probe').onclick();await p.node('connect').onclick();
   assert(!p.scripts.length);assert(!p.options.length);
  }
  const p=await page(live,[cfg,cfg]);assert(p.node('demo').hidden);await p.node('probe').onclick();assert(!p.scripts.length);
- p.node('testID').value='TESTPAYER6789';await p.node('connect').onclick();assert.equal(p.options[0].business,personal);
- assert.equal(p.options[0].env,'production');assert.equal(p.options[0].amount,undefined);
+ p.node('testID').value='TESTPAYER6789';await p.node('connect').onclick();
+ assert(!p.options.length);assert(!p.scripts.length);assert(!p.calls.length);
  const t=await page(preview,[{mode:'sandbox',payerId:personal}]);assert(t.node('inputRow').hidden);
  await t.node('connect').onclick();assert.equal(t.options[0].env,'sandbox');assert.equal(t.options[0].business,personal);
 });
@@ -147,7 +145,7 @@ test('a cached document cannot start a payment with a newer script',()=>{
  assert.match(els.notice.textContent,/Chưa bắt đầu/);
 });
 test('the payment templates include every required control and unique IDs',()=>{
- for(const [template,script] of [['give','giving'],['checkout','sandbox']]){
+ for(const [template,script] of [['donate-lab','giving'],['checkout','sandbox']]){
   const html=source(template+'.html'),js=source(script+'.js');
   const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(ids.length,new Set(ids).size);
@@ -156,4 +154,38 @@ test('the payment templates include every required control and unique IDs',()=>{
   assert(!html.includes('src="https://www.paypal'));
   assert(html.includes('name="referrer" content="no-referrer"'));
  }
+});
+test('old public and alternate paths never initialize even the Sandbox',async()=>{
+ for(const path of ['/give','/give.html','/','/donate-lab/','/checkout']){
+  const p=await page(preview,[{mode:'sandbox',button:id}],'giving',0,path);
+  await p.node('probe').onclick();await p.node('connect').onclick();
+  assert(!p.calls.length);assert(!p.options.length);assert(!p.scripts.length);
+ }
+});
+test('kitchen outreach uses an explicit click and a clean destination in both languages',async()=>{
+ const html=source('give.html');
+ assert.doesNotMatch(html,/paypal|donate-lab|checkout|<form|<iframe|fetch\(|localStorage|document\.cookie/i);
+ const code=html.split('<script>')[1].split('</script>')[0];
+ for(const lang of ['en','vi'])for(const host of [live,preview,live+'.example.org']){
+  const nodes={},copied=[];
+  for(const [,id] of html.matchAll(/ id="([^"]+)"/g))nodes[id]={textContent:'message',dataset:{}};
+  const document={getElementById:id=>nodes[id],querySelectorAll:()=>[],documentElement:{}};
+  const location=new URL(host+'/give?lang='+lang+'&ref=SECRET1234&other=private#details');
+  vm.runInNewContext(code,{document,location,URLSearchParams,navigator:{clipboard:{writeText:async t=>copied.push(t)}}});
+  assert.equal(copied.length,0);
+  assert.equal(nodes.quote.href,lang==='vi'?'/?lang=vi#reply':'/#reply');
+  assert.equal(nodes.letter.href,lang==='vi'?'/?lang=vi#kitchen':'/#kitchen');
+  await nodes.copy.onclick();
+  const expected=(host===live?live:preview)+'/?'+(lang==='vi'?'lang=vi&':'')+'utm_source=partner#reply';
+  assert.deepEqual(copied,['message\n\n'+expected]);
+ }
+});
+test('public support destinations and test pages stay separate',()=>{
+ const html=source('index.html');
+ assert.match(html,/id="supportLink"/);
+ assert.doesNotMatch(html,/donate-lab|paypalobjects|\/api\/giving/);
+ for(const id of ['record','kitchen','forward','reply','dataPolicy'])assert(html.includes('id="'+id+'"'));
+ assert(source('sandbox.js').includes('/donate-lab'));
+ assert.doesNotMatch(source('giving.js'),/['"]production['"]/);
+ assert.doesNotMatch(source('functions/api/giving.js'),/PAYPAL_LIVE_|GIVING_RELEASE/);
 });
