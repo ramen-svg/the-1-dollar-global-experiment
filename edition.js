@@ -4,11 +4,15 @@
   const byId = id => document.getElementById(id);
   const isVi = () => document.documentElement.lang === 'vi';
   const tr = (en,vi) => isVi() ? vi : en;
-  const destination = lang => 'https://postcards.the-1-dollar-global-experiment.pages.dev/?' +
+  const main = 'https://the-1-dollar-global-experiment.pages.dev';
+  const live = location.origin===main;
+  const campaign = live ? main : 'https://postcards.the-1-dollar-global-experiment.pages.dev';
+  const press = live ? '/press/live/' : '/press/';
+  const destination = lang => campaign+'/?' +
     (lang === 'vi' ? 'lang=vi&' : '') + 'utm_source=share#plan';
   const pressed = (id, value) => byId(id).setAttribute('aria-pressed', String(value));
   const download = (id,path,file) => {
-    byId(id).href='/press/'+path;
+    byId(id).href=press+path;
     byId(id).download=file;
   };
   let language = isVi() ? 'vi' : 'en';
@@ -23,7 +27,7 @@
     const name=format+'-'+language+'.jpg';
     pressed('storyArt',vertical);pressed('feed',!vertical);
     pressed('artEn',language==='en');pressed('artVi',language==='vi');
-    art.src='/press/'+name;
+    art.src=press+name;
     art.height=vertical ? 1920 : 1350;
     art.alt=language==='vi'?'100 suất cơm đầu tiên. Đang tìm bếp đồng hành, chưa nhận tiền.':'The first 100 meals. Seeking a kitchen partner. Donations are closed.';
     art.lang=language;
@@ -38,7 +42,7 @@
   function renderPublic() {
     const lang=isVi()?'vi':'en';
     byId('publicURL').value=destination(lang);
-    byId('projectQR').src='/press/code-'+lang+'.png';
+    byId('projectQR').src=press+'code-'+lang+'.png';
     download('qrSave','code-'+lang+'.png','one-dollar-qr-'+lang+'.png');
     byId('shareNotice').textContent='';
     byId('nativeURL').hidden=typeof navigator.share!=='function';

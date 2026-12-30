@@ -813,7 +813,7 @@ $('memoryLink').onclick=$('memoryChoice').onclick=()=>selectPostcard(true);
 $('dollarChoice').onclick=()=>selectPostcard(false);
 function postcardLink(){
  const u=new URL(link());
- if(!personal&&location.hostname==='postcards.the-1-dollar-global-experiment.pages.dev'){
+ if(!personal&&['https://postcards.the-1-dollar-global-experiment.pages.dev','https://the-1-dollar-global-experiment.pages.dev'].includes(location.origin)){
   u.searchParams.set('utm_source','share');
   if(vi)u.searchParams.set('lang','vi');
   if(memoryMode)u.searchParams.set('card','memory');
@@ -1175,5 +1175,5 @@ if(typeof navigator.share!=='function'){
 })();
 
 </script>
-<script src="/edition.js"></script>
+<script src="/edition.js?v=press-2"></script>
 <script src="/photos.js"></script></body></html>

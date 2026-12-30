@@ -167,13 +167,13 @@ test('cost comparison applies the one-time expense once per scenario and clears 
  assert.equal(n.priceTen.textContent,'');assert.equal(n.priceHundred.textContent,'');
  n.baseCosts.onclick();assert.match(n.omitted.textContent,/hộp/);
 });
-function edition(lang='en',hash=''){
+function edition(lang='en',hash='',host='https://postcards.the-1-dollar-global-experiment.pages.dev'){
  const nodes={},clipboard=[],events={};
  for(const [,id] of html.matchAll(/ id="([^"]+)"/g)){
   nodes[id]={value:'',hidden:false,open:false,addEventListener(){},setAttribute(k,v){this[k]=v},querySelectorAll(){return[]},scrollIntoView(){},focus(){},select(){this.selected=true}};
  }
  const document={documentElement:{lang},getElementById:id=>nodes[id]};
- const location=new URL('https://postcards.the-1-dollar-global-experiment.pages.dev/?ref=12345678&private=unused'+hash);
+ const location=new URL(host+'/?ref=12345678&private=unused'+hash);
  const ctx={document,location,URL,navigator:{clipboard:{writeText:async text=>clipboard.push(text)}},window:{dispatchEvent(){},addEventListener(e,f){events[e]=f}},requestAnimationFrame(){},Event,history:{replaceState(a,b,next){location.hash=next}}};
  vm.runInNewContext(readFileSync(new URL('../../edition.js',import.meta.url),'utf8'),ctx);
  return {n:nodes,clipboard,events,ctx};
@@ -234,4 +234,23 @@ test('kitchen prices can be compared without losing an existing planner draft',(
  n.undoCosts.onclick();assert.equal(n.qty.value,'14');assert.equal(n.total.textContent,'310.000 ₫');
  n.rf.value='-1';n.useEstimate.onclick();assert(n.useEstimate.disabled);assert.equal(n.qty.value,'14');
  assert.deepEqual(calls,['/api/stats']);assert.deepEqual(clipboard,[]);
+});
+test('production links, posters and kitchen briefs stay on the main domain in both languages',async()=>{
+ const host='https://the-1-dollar-global-experiment.pages.dev';
+ for(const lang of ['vi','en']){
+  const {n,clipboard,ctx}=edition(lang,'#forward',host);
+  const expected=host+'/?'+(lang==='vi'?'lang=vi&':'')+'utm_source=share#plan';
+  ctx.prepareEdition('forward');await n.copyURL.onclick();assert.equal(clipboard[0],expected);
+  ctx.prepareEdition('media');assert(n.socialText.value.endsWith(expected));
+  for(const [id,stem,ext] of [['qrSave','code','png'],['kitBrief','kitchen','pdf'],['kitchenPDF','kitchen','pdf'],['artSave','post','jpg'],['artSave','story','jpg']]){
+   if(stem==='story')n.storyArt.onclick();
+   const file='/press/live/'+stem+'-'+lang+'.'+ext;
+   assert.equal(n[id].href,file);
+   assert(readFileSync(new URL('../..'+file,import.meta.url)).length>300);
+  }
+  assert.equal(n.projectQR.src,n.qrSave.href);assert.equal(n.artPreview.src,n.artSave.href);
+ }
+ const {n,ctx}=edition('en','#forward',host+'.invalid');
+ ctx.prepareEdition('forward');
+ assert.equal(n.publicURL.value,'https://postcards.the-1-dollar-global-experiment.pages.dev/?utm_source=share#plan');
 });
