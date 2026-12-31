@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test ./.github/local-outreach/outreach_app.test.mjs ./functions/tests/participation.test.mjs ./.github/tests/campaign.test.mjs ./.github/tests/checkout.test.mjs ./.github/tests/giving.test.mjs ./.github/tests/postcard.test.mjs"
+    "test": "node --test ./.github/local-outreach/outreach_app.test.mjs ./functions/tests/participation.test.mjs ./.github/tests/campaign.test.mjs ./.github/tests/checkout.test.mjs ./.github/tests/giving.test.mjs ./.github/tests/postcard.test.mjs ./.github/tests/creators.test.mjs"
   }
 }

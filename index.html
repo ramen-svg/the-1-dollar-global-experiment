@@ -520,6 +520,7 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <p class="eyebrow" data-v="Tham gia miễn phí">Free to join</p>
 <h2 data-v="Bạn biết ai có thể giúp?">Who comes to mind?</h2>
 <p data-v="Có thể là người đang điều hành bếp cộng đồng gần nhà. Cũng có thể là một người bạn thích kể chuyện về món ăn. Hãy gửi họ lời mời phù hợp.">Maybe it’s the person who runs your neighborhood kitchen. Maybe it’s a friend who tells great stories about food. Pick an invitation for them.</p>
+<p style="margin-top:20px"><a class="textlink" id="studioJoin" href="/creators" data-v="Thử quay video 15 giây →">Make a 15-second food story →</a></p>
 </div>
 <div class="choices">
 <button data-open="media"><span data-v="Tải bộ truyền thông">Get the press kit</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
@@ -701,6 +702,7 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <h2 id="creatorstitle" data-v="Một bữa trưa ở chỗ bạn.">Lunch where you live.</h2>
 <p data-v="Thử quay một đoạn phim ngắn. Trong 5 giây đầu, cho mọi người thấy một món ăn gần nhà. Nói giá thật bằng nội tệ, rồi hỏi bạn bè ở nơi khác xem họ sẽ chọn món gì với khoảng một đô la.">Make a short clip. Open with a close-up of a dish near home, say what it costs in local currency, then ask someone in another city what they’d choose for about a dollar.</p>
 <p data-v="Nêu rõ dự án đang tìm bếp tại Việt Nam. Không kêu gọi chuyển tiền, không dùng hình người nhận khi chưa xin phép và không giới thiệu bản thân là nhà tài trợ nếu chưa có thỏa thuận.">Mention that the project is seeking a kitchen in Vietnam. Please don’t solicit payments, film anyone without consent or imply a sponsorship.</p>
+<p><a class="textlink" id="studioBrief" href="/creators" data-v="Soạn kịch bản và tải phụ đề 15 giây →">Write a 15-second script and get subtitles →</a></p>
 <p class="caption" data-v="Chỉnh lại lời mời cho phù hợp với người bạn muốn liên hệ.">Make the invitation personal before sharing.</p>
 <label><span class="caption" data-v="Lời mời có thể chỉnh sửa">Editable invitation</span><textarea id="creatorsDraft" class="draft" rows="6" autocomplete="off"></textarea></label>
 <div class="actions"><button class="cta" data-clip="creators" data-v="Chép lời mời">Copy invitation</button></div><div class="resultMsg" role="status" id="creatorsStatus"></div>
@@ -801,6 +803,7 @@ function render(){
 }
 function set(m){mode=m;render()}
 $('lang').onclick=()=>{vi=!vi;document.documentElement.lang=vi?'vi':'en';$('lang').textContent=vi?'EN':'VI';$('lang').setAttribute('aria-label',vi?'English':'Tiếng Việt');ui.forEach(e=>e.innerHTML=vi?e.dataset.v:e.dataset.en);const track=document.querySelectorAll("video")[0]?.textTracks?.[0];if(track)track.mode=vi?"showing":"disabled";render();drawCard();
+ for(const key of ['studioBrief','studioJoin'])$(key).href=vi?'/creators?lang=vi':'/creators';
  if(registrationLink)registrationLink.href=participationURL();
  document.title=tr('The First 100 Meals · The $1 Global Experiment','100 suất cơm đầu tiên · The $1 Global Experiment');
  document.querySelectorAll('.dismiss').forEach(b=>b.setAttribute('aria-label',tr('Close','Đóng')));
@@ -1026,8 +1029,8 @@ render();if(hostedPreview){
 const drafts={
  kitchen:['I’m sharing The $1 Global Experiment, a student-led plan to serve 100 free lunches in Vietnam. Would your kitchen consider a ten-meal trial? Could you suggest a menu, an itemized estimate and a way to reach people who need lunch? No order or fundraising is involved. You can use this private worksheet and paste the estimate back here.',
  'Chào anh chị, em muốn giới thiệu The $1 Global Experiment, một dự án do học sinh khởi xướng với mục tiêu trao 100 bữa trưa miễn phí tại Việt Nam. Bếp mình có thể cân nhắc nấu thử 10 suất không ạ? Em muốn hỏi về thực đơn, chi phí từng khoản và cách trao cơm phù hợp. Hiện dự án đang hỏi thông tin, chưa đặt suất và chưa nhận tiền. Anh chị có thể điền phiếu này rồi chép báo giá gửi lại em nhé.'],
- creators:['What would you have for lunch with about a dollar where you live? I’d love to see your answer in a short video or postcard. The $1 Global Experiment is looking for a kitchen in Vietnam to try ten lunches toward a goal of 100. No fundraising, just a question to pass on.',
- 'Nếu có khoảng một đô la, bạn sẽ chọn món gì ở nơi mình sống? Mình rất muốn xem câu trả lời của bạn qua một video ngắn hoặc bưu thiếp. The $1 Global Experiment đang tìm bếp ở Việt Nam để nấu thử 10 suất trong mục tiêu 100 bữa trưa miễn phí. Dự án chưa nhận tiền.'],
+ creators:['What can you eat for about a dollar where you live? I’m inviting ten creators to show a local dish and its real price in 15 seconds. It’s a free way to tell people about our goal of 100 meals in Vietnam. We’re not collecting money. If you’d like to join, here’s a short filming guide.',
+ 'Ở chỗ bạn, khoảng một đô la mua được món gì? Mình muốn mời 10 bạn quay mỗi người một video 15 giây về món ăn gần nhà và giá thật của món đó. Qua những câu chuyện này, mình muốn giới thiệu mục tiêu 100 bữa ăn tại Việt Nam. Tham gia miễn phí, dự án chưa nhận tiền. Nếu bạn thích ý tưởng này, mình gửi bạn gợi ý quay nhé.'],
  invite:['Do you know a community kitchen in Vietnam? A student is looking for one to help plan 100 free lunches, starting with ten. There’s no collection. Would you pass the brief to someone who might know a kitchen?',
  'Bạn có biết bếp ăn cộng đồng nào tại Việt Nam không? Một bạn học sinh đang tìm bếp để cùng chuẩn bị 100 bữa trưa miễn phí, bắt đầu từ 10 suất. Dự án chưa nhận tiền. Nếu bạn biết ai phù hợp, bạn gửi họ kế hoạch này giúp mình nhé.']
 };
@@ -1035,7 +1038,8 @@ function getDraft(id){
  const u=new URL(base);
  if(vi)u.searchParams.set('lang','vi');
  u.searchParams.set('utm_source',id==='kitchen'?'partner':'share');
- u.hash=id==='kitchen'?'reply':id==='creators'?'share':'campaign';
+ if(id==='creators')u.pathname='/creators';
+ else u.hash=id==='kitchen'?'reply':'campaign';
  return tr(...drafts[id])+'\n\n'+u.href;
 }
 function calc(){
