@@ -16,6 +16,12 @@
   let cues, elapsed = 0, started = 0, timer = null, example = false;
   function show(){
     const i = elapsed < 4000 ? 0 : elapsed < 10000 ? 1 : 2;
+    const image=by('previewImage');
+    if(image.dataset.scene!==String(i)){
+      image.dataset.scene=String(i);
+      image.src=['/field-notes.webp','/first-meals.webp','/album-path.webp'][i];
+      image.style.objectPosition=['left center','right center','center'][i];
+    }
     by('scene').textContent = '0'+(i+1)+' / 03';
     by('cue').textContent = cues[i];
     by('bar').style.width = (elapsed / 150)+'%';
@@ -29,6 +35,7 @@
   }
   by('play').onclick = () => {
     if(timer !== null){pause();show();return}
+    by('shortFilm').pause?.();
     if(elapsed === 15000) elapsed=0;
     started = performance.now()-elapsed;
     timer = setInterval(()=>{
@@ -58,8 +65,17 @@
     elapsed = 0;
     show();
   }
+  by('shortFilm').onplay=()=>{pause();show()};
   function language(){
     const lang = vi?'vi':'en';
+    const film=by('shortFilm');
+    const file='/one-plate-'+lang;
+    if(film.dataset.lang!==lang){
+      film.pause?.();
+      film.dataset.lang=lang;
+      film.poster=file+'.jpg';
+      film.src=by('shortDownload').href=file+'.mp4';
+    }
     document.documentElement.lang = lang;
     document.title = tr('One dollar, ten stories','Một đô la, mười câu chuyện')+' · The $1 Global Experiment';
     for(const el of labels)el.textContent = el.dataset[lang];
@@ -82,7 +98,7 @@
   by('language').onclick=()=>{
     vi=!vi;
     language();
-    if(location.protocol==='https:'||location.protocol==='http:')history.replaceState(null,'',location.pathname+(vi?'?lang=vi':''));
+    if(location.protocol==='https:'||location.protocol==='http:')history.replaceState(null,'',location.pathname+(vi?'?lang=vi':'')+location.hash);
   };
   by('sample').onclick=()=>{
     example=!fields.some(el=>el.value);

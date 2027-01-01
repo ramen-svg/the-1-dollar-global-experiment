@@ -127,7 +127,9 @@ dialog::backdrop{background:#081610b8;backdrop-filter:blur(3px)}
 .subtotal{background:#eae9dd;padding:21px;margin-top:19px}
 .estimate{display:block;font-size:clamp(26px,4vw,38px);line-height:1.3;letter-spacing:-.04em;overflow-wrap:anywhere}
 #film{width:min(426px,94vw)}#film .content{padding:16px 24px}#film h2{font-size:30px}
-video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12px auto 0}
+video{background:var(--ink);width:min(100%,32vh);height:auto;aspect-ratio:9/16;display:block;margin:14px auto;object-fit:contain}
+#film .screenLinks{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:14px}
+.roll{font-size:14px;line-height:1.5;margin:12px 0}.roll summary{cursor:pointer;text-decoration:underline;text-underline-offset:4px}.roll p,.roll ul{margin:12px 0}.roll ul{padding-left:18px}.roll li{margin-bottom:6px}
 @media(max-width:1050px){
  .wrap{width:91%}.mast,nav,.utilities{gap:17px}nav,.utilities .cta{font-size:13px}.mast .cta{padding:11px 14px;gap:12px}
  .hero-copy{max-width:53%}.split{gap:6vw}.ribbon .wrap{gap:13px}.ribbon .wrap>span:nth-child(2){padding-left:13px}
@@ -558,7 +560,7 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <div id="story"><p class="eyebrow" data-v="Lời từ người khởi xướng">Founder’s note</p>
 <h2 data-v="Vì sao là một đô la?">Why a dollar?</h2>
 <p data-v="Ban đầu mình tự hỏi điều gì sẽ xảy ra nếu một triệu người cùng góp một đô la. Rồi mình nghĩ đến bữa trưa mà ai đó sẽ phải nhường lại để góp số tiền ấy. Vì vậy mình muốn bắt đầu bằng một việc gần nhà hơn, tìm một bếp ăn và cùng thử nấu mười phần cơm.">I started by wondering what might happen if a million people each gave a dollar. Then I thought about the lunch someone might give up to send it. So I’m starting closer to home, with a search for one kitchen willing to try ten meals.</p>
-<button class="textlink" data-open="film"><span data-v="Xem phim ngắn “Trà cho hai người”">Watch “Tea for two”</span> <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button></div>
+<button class="textlink" data-open="film"><span data-v="Xem phim “Thêm một suất cơm”">Watch “One extra plate”</span> <svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button></div>
 <div class="answers">
 <h3 data-v="Câu hỏi thường gặp">Common questions</h3>
 <details><summary data-v="Tôi có thể đóng góp tiền không?">Can I send money?</summary><p data-v="Hiện tại dự án chưa nhận tiền. Một đô la là tên thử nghiệm. Trong tương lai, nếu đủ điều kiện, đóng góp sẽ hoàn toàn tự nguyện, với số tiền tùy chọn. Chúng mình sẽ công bố đơn vị tiếp nhận, ngân sách, phí và cách báo cáo trước khi mở.">We aren’t collecting money. One dollar is the name of the experiment. If funding opens, participation will be voluntary and you’ll choose the amount. We’ll first publish the recipient, budget, fees and reporting arrangements.</p></details>
@@ -738,12 +740,19 @@ video{background:#111;width:100%;height:min(55vh,540px);display:block;margin:12p
 <p class="caption" data-v="Thử tính trên thiết bị của bạn. Không tạo đơn hàng, nhận tiền hay thay đổi số liệu dự án.">This calculation stays on your device. It won’t place an order, take payment or change the campaign record.</p>
 </div></dialog>
 <dialog id="film" aria-labelledby="filmtitle"><div class="dialogtop"><b>The $1 Global Experiment</b><button class="dismiss" aria-label="Close" data-dismiss>×</button></div>
-<div class="content"><h2 id="filmtitle" data-v="Trà cho hai người">Tea for two</h2>
-<p class="caption" data-v="Phim hoạt hình về người bạn nhớ khi ngồi xuống uống trà.">An animated postcard for someone you miss.</p>
-<video id="movie" controls playsinline preload="none" poster="/cover.jpg" width="540" height="960" aria-label="Tea for two"><source src="/postcard.mp4" type="video/mp4"><track kind="subtitles" label="Tiếng Việt" src="/vi.vtt" srclang="vi"><a href="/postcard.mp4">MP4</a></video>
-<details><summary data-v="Đọc lời phim">Read the film text</summary>
-<p data-v="Một đô la mua được gì? Có lẽ là một tách trà. Bạn ước ai đang ngồi đối diện mình? Hãy nghĩ một chút. Bạn vừa nghĩ đến một người rồi. Gửi người ấy một lời chào. Giữ lại một đô la và gửi tấm bưu thiếp đi nhé.">What can one dollar buy? Maybe a cup of tea. Who do you wish was sitting across from you? Give it a second. You just thought of someone. Send them a little hello. Keep the dollar. Send the card.</p></details>
-<a href="#share" class="textlink" data-dismiss><span data-v="Viết bưu thiếp">Write a postcard</span><svg class="arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></a>
+<div class="content"><h2 id="filmtitle" data-v="Thêm một suất cơm">One extra plate</h2>
+<p class="caption" data-v="15 giây · Lời tiếng Anh, phụ đề tiếng Việt">15 seconds · English audio and captions</p>
+<video id="movie" controls playsinline preload="none" poster="/one-plate-en.jpg" width="540" height="960" aria-labelledby="filmtitle" src="/one-plate-en.mp4"></video>
+<div class="screenLinks"><a href="#kitchen" data-dismiss class="textlink" data-v="Mời một bếp ăn →">Invite a kitchen →</a><a href="/one-plate-en.mp4" download id="filmDownload" data-v="Tải phim MP4 ↓">Download MP4 ↓</a></div>
+<details class="roll"><summary data-v="Lời phim và nguồn ảnh">Transcript and photo credits</summary>
+<p data-v="Nấu thêm một suất, bạn sẽ mời ai? Tụi mình muốn góp sức nấu 100 suất cơm trưa miễn phí ở Việt Nam. Trước mắt, nấu thử 10 suất. Bạn quen bếp nào sẵn lòng giúp? Gửi clip này cho họ nhé! Dự án chưa nhận tiền.">Who would you cook an extra plate for? Here in Vietnam, our goal is a hundred free lunches. We’d like to start with ten. Know a kitchen that could help? Send them this video. We’re not collecting money.</p>
+<p data-v="Giọng đọc tiếng Anh tổng hợp. Ảnh món ăn, nồi cơm và sổ tay do AI tạo. Ảnh tư liệu đã cắt theo khung dọc. Những người trong ảnh không đại diện cho người nhận cơm hay đối tác của dự án.">Synthetic English narration. AI illustrations of the meal, rice pot and notebook. Archive photographs cropped for portrait video. People pictured are not presented as recipients or partners.</p>
+<ul><li><a href="https://commons.wikimedia.org/wiki/File:Rice_terraces_in_Sa_Pa_11.jpg" target="_blank" rel="noopener noreferrer">© Christophe95 ↗</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Street_vendors_in_old_quarter,_Hanoi,_Vietnam.jpg" target="_blank" rel="noopener noreferrer">© yeowatzup ↗</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="license noopener noreferrer">CC BY 2.0</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%93ng_V%C4%83n,_Vietnam_-_2.jpg" target="_blank" rel="noopener noreferrer">© Benjamin Smith ↗</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Paddy_field_in_Vietnam_with_farmer.jpg" target="_blank" rel="noopener noreferrer">© Dennis G. Jarvis ↗</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 2.0</a></li></ul>
+<span data-v="Bản cắt của các ảnh tư liệu">Adapted photos</span> · <a rel="license noreferrer" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+</details>
 </div></dialog>
 <dialog id="reply" aria-labelledby="replytitle"><div class="dialogtop"><b>The $1 Global Experiment</b><button class="dismiss" aria-label="Close" data-dismiss>×</button></div>
 <div class="content">
@@ -802,7 +811,11 @@ function render(){
  $('personalURL').value=invitationURL();
 }
 function set(m){mode=m;render()}
-$('lang').onclick=()=>{vi=!vi;document.documentElement.lang=vi?'vi':'en';$('lang').textContent=vi?'EN':'VI';$('lang').setAttribute('aria-label',vi?'English':'Tiếng Việt');ui.forEach(e=>e.innerHTML=vi?e.dataset.v:e.dataset.en);const track=document.querySelectorAll("video")[0]?.textTracks?.[0];if(track)track.mode=vi?"showing":"disabled";render();drawCard();
+$('lang').onclick=()=>{vi=!vi;document.documentElement.lang=vi?'vi':'en';$('lang').textContent=vi?'EN':'VI';$('lang').setAttribute('aria-label',vi?'English':'Tiếng Việt');ui.forEach(e=>e.innerHTML=vi?e.dataset.v:e.dataset.en);
+ const filmFile=vi?'/one-plate-vi':'/one-plate-en';
+ $('movie').poster=filmFile+'.jpg';
+ $('movie').src=$('filmDownload').href=filmFile+'.mp4';
+ render();drawCard();
  for(const key of ['studioBrief','studioJoin'])$(key).href=vi?'/creators?lang=vi':'/creators';
  if(registrationLink)registrationLink.href=participationURL();
  document.title=tr('The First 100 Meals · The $1 Global Experiment','100 suất cơm đầu tiên · The $1 Global Experiment');
@@ -1102,7 +1115,7 @@ function openPanel(id){
   $(id+'Status').textContent='';
  }
  pane.showModal();pane.scrollTop=0;
- if(id==='film')$('movie').play().catch(()=>{});
+ if(id==='film' && location.hash!=='#film')$('movie').play().catch(()=>{});
 }
 document.querySelectorAll('[data-open]').forEach(btn=>btn.onclick=()=>openPanel(btn.dataset.open));
 document.querySelectorAll('[data-dismiss]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());

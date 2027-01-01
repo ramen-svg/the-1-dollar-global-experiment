@@ -77,3 +77,32 @@ test('a blocked clipboard selects the caption for manual copy',async()=>{
  const {n,copied}=screen(preview,'en',true);n.sample.onclick();await n.copy.onclick();
  assert(n.caption.selected&&n.caption.focused);assert.equal(copied.length,0);
 });
+test('campaign movie, artwork and download change language together without autoplay',()=>{
+ const {n,location}=screen();
+ for(const lang of ['vi','en','vi']){
+  assert.equal(n.shortFilm.src,'/one-plate-'+lang+'.mp4');
+  assert.equal(n.shortDownload.href,n.shortFilm.src);
+  assert.equal(n.shortFilm.poster,'/one-plate-'+lang+'.jpg');
+  assert.equal(readFileSync(new URL('../../'+n.shortFilm.src.slice(1),import.meta.url)).toString('ascii',4,8),'ftyp');
+  location.hash='#screen';
+  n.language.onclick();
+  assert.equal(location.hash,'#screen');
+ }
+ for(const html of [page,source('index.html')]){
+  assert.match(html,/<video [^>]*controls playsinline preload="none"[^>]*one-plate-en.mp4/);
+  assert.doesNotMatch(html,/<video [^>]*autoplay/);
+  assert.match(html,/who would you cook an extra plate for/i);
+  assert.match(html,/Dự án chưa nhận tiền/);
+ }
+});
+test('editor uses three images and pauses while watching the campaign movie',()=>{
+ const {n,advance}=screen();
+ let pauses=0;
+ n.shortFilm.pause=()=>{pauses++};
+ n.play.onclick();assert.equal(pauses,1);
+ const img=n.previewImage;
+ assert.equal(img.src,'/field-notes.webp');
+ advance(4050);assert.equal(img.src,'/first-meals.webp');
+ n.shortFilm.onplay();advance(6200);assert.equal(img.src,'/first-meals.webp');
+ n.play.onclick();advance(6250);assert.equal(img.src,'/album-path.webp');
+});

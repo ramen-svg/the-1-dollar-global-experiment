@@ -57,6 +57,16 @@ textarea{resize:vertical;display:block;line-height:1.5;font-size:15px;height:178
 [hidden]{display:none!important}
 @media(max-width:850px){main{grid-template-columns:1fr;gap:16px}.wrap{width:min(90%,610px)}.brand{font-size:21px}.brand small{font-size:7px}header{padding:14px 0}.brand img{width:38px}.picture{padding:18px;min-height:245px}h1{font-size:clamp(38px,9vw,54px)}.panel{padding:20px}.meta{font-size:9px}.tools button{flex-basis:125px}.fields{gap:11px}.steps li{font-size:13px;grid-template-columns:68px auto}.top{flex-wrap:wrap}textarea{height:209px}}
 @media(max-width:380px){.fields{grid-template-columns:1fr}.tools button{flex-basis:100%}.meta{letter-spacing:.08em}}
+
+#screen{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(15px,1.8vw,25px);border-top:1px solid var(--line);padding-top:24px;scroll-margin-top:16px}
+#screen video{background:var(--ink);width:100%;height:auto;aspect-ratio:9/16;display:block;object-fit:contain}
+#screen h2{font-size:clamp(29px,2.8vw,39px);margin:11px 0}
+#screen figcaption{font-size:15px;color:var(--ink);margin:0}
+#screen a{display:inline-block;margin-top:15px;font-weight:700}
+#edit figure{margin:18px 0 0}
+.roll+ol{margin-top:25px}
+.roll{font-size:14px;line-height:1.5;margin:12px 0}.roll summary{cursor:pointer;text-decoration:underline;text-underline-offset:4px}.roll p,.roll ul{margin:12px 0}.roll ul{padding-left:18px}.roll li{margin-bottom:6px}
+@media(max-width:520px){#screen{grid-template-columns:1fr}#screen video{width:min(100%,35vh);margin:auto}#screen figcaption{text-align:center}#screen h2{margin:7px 0}}
 </style>
 </head>
 <body>
@@ -69,15 +79,23 @@ textarea{resize:vertical;display:block;line-height:1.5;font-size:15px;height:178
 <p class="tag" data-vi="Lời mời cho 10 nhà sáng tạo">An invitation to ten creators</p>
 <h1><span data-vi="Một đô la,">One dollar,</span><br><em data-vi="bạn ăn gì?">what’s for lunch?</em></h1>
 <p class="lead" data-vi="Quay một món ăn ở chỗ bạn. Nói giá thật, dù một đô chỉ đủ mua nửa phần. Rồi mời một người bạn ở nơi khác kể tiếp.">Film a dish near you. Tell us the real price, even if a dollar only buys half a portion. Ask a friend somewhere else to go next.</p>
-<figure>
-<div class="picture">
-<img src="/album-rice.webp" alt="" width="960" height="638">
-<div class="meta"><span data-vi="Xem thử phụ đề">Subtitle preview</span><b id="scene">01 / 03</b></div>
-<div><span id="cue">What can you eat for a dollar where you live?</span>
-<button id="play" hidden><span id="playIcon" aria-hidden="true">▶</span><span id="playLabel">Play</span><span class="rail" aria-hidden="true"><span id="bar"></span></span><span id="clock" aria-hidden="true">00 / 15 s</span></button>
-</div></div>
-<figcaption><span data-vi="Ảnh tư liệu · Việt Nam, 2009">Archive · Vietnam, 2009</span> · <a href="https://commons.wikimedia.org/wiki/File:Paddy_field_in_Vietnam_with_farmer.jpg" rel="noreferrer">© Dennis G. Jarvis</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" rel="license noreferrer">CC BY-SA 2.0</a></figcaption>
+<figure id="screen">
+<video id="shortFilm" controls playsinline preload="none" poster="/one-plate-en.jpg" width="540" height="960" aria-labelledby="shortTitle" src="/one-plate-en.mp4"></video>
+<figcaption><span class="tag" data-vi="Phim ngắn · 15 giây">Short film · 15 s</span>
+<h2 id="shortTitle" data-vi="Thêm một suất cơm">One extra plate</h2>
+<p data-vi="Mời một bếp ở Việt Nam cùng nấu thử 10 suất đầu tiên.">Invite a kitchen in Vietnam to help cook the first ten lunches.</p>
+<p class="note" data-vi="Lời tiếng Anh · Phụ đề Việt">English audio and captions</p>
+<a href="/one-plate-en.mp4" download id="shortDownload" data-vi="Tải phim MP4 ↓">Download MP4 ↓</a></figcaption>
 </figure>
+<details class="roll"><summary data-vi="Lời phim và nguồn ảnh">Transcript and photo credits</summary>
+<p data-vi="Nấu thêm một suất, bạn sẽ mời ai? Tụi mình muốn góp sức nấu 100 suất cơm trưa miễn phí ở Việt Nam. Trước mắt, nấu thử 10 suất. Bạn quen bếp nào sẵn lòng giúp? Gửi clip này cho họ nhé! Dự án chưa nhận tiền.">Who would you cook an extra plate for? Here in Vietnam, our goal is a hundred free lunches. We’d like to start with ten. Know a kitchen that could help? Send them this video. We’re not collecting money.</p>
+<p data-vi="Giọng đọc tiếng Anh tổng hợp. Ảnh món ăn, nồi cơm và sổ tay do AI tạo. Ảnh tư liệu đã cắt theo khung dọc. Những người trong ảnh không đại diện cho người nhận cơm hay đối tác của dự án.">Synthetic English narration. AI illustrations of the meal, rice pot and notebook. Archive photographs cropped for portrait video. People pictured are not presented as recipients or partners.</p>
+<ul><li><a href="https://commons.wikimedia.org/wiki/File:Rice_terraces_in_Sa_Pa_11.jpg" target="_blank" rel="noopener noreferrer">© Christophe95 ↗</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Street_vendors_in_old_quarter,_Hanoi,_Vietnam.jpg" target="_blank" rel="noopener noreferrer">© yeowatzup ↗</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="license noopener noreferrer">CC BY 2.0</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%93ng_V%C4%83n,_Vietnam_-_2.jpg" target="_blank" rel="noopener noreferrer">© Benjamin Smith ↗</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Paddy_field_in_Vietnam_with_farmer.jpg" target="_blank" rel="noopener noreferrer">© Dennis G. Jarvis ↗</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 2.0</a></li></ul>
+<span data-vi="Bản cắt của các ảnh tư liệu">Adapted photos</span> · <a rel="license noreferrer" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+</details>
 <ol class="steps">
 <li><b>00–04 s</b><span data-vi="Quay dọc, cận cảnh món ăn. Hỏi một đô mua được gì.">Start close on the dish. Ask what a dollar buys.</span></li>
 <li><b>04–10 s</b><span data-vi="Nói tên món, nơi bán và giá bằng tiền địa phương.">Name the dish, your city and the price in local currency.</span></li>
@@ -96,6 +114,15 @@ textarea{resize:vertical;display:block;line-height:1.5;font-size:15px;height:178
 <label><span data-vi="Giá kèm đơn vị tiền">Local price &amp; currency</span><input id="price" maxlength="17" placeholder="25.000 ₫" autocomplete="off" spellcheck="false"></label>
 </div>
 <p class="note" data-vi="Bạn tự điền giá đã thấy. Nội dung chỉ được xử lý trên thiết bị này.">Use a price you’ve seen. Everything you type stays on this device.</p>
+<figure>
+<div class="picture">
+<img id="previewImage" src="/field-notes.webp" alt="">
+<div class="meta"><span data-vi="Phụ đề của bạn">Your subtitles</span><b id="scene">01 / 03</b></div>
+<div><span id="cue">What can you eat for a dollar where you live?</span>
+<button id="play" hidden><span id="playIcon" aria-hidden="true">▶</span><span id="playLabel">Play</span><span class="rail" aria-hidden="true"><span id="bar"></span></span><span id="clock" aria-hidden="true">00 / 15 s</span></button>
+</div></div>
+<figcaption data-vi="Ảnh minh họa bằng AI và ảnh tư liệu. Phụ đề thay đổi khi bạn chỉnh món ăn, giá và địa điểm.">AI illustrations and archive photography. Edit the dish, price and location to change these captions.</figcaption>
+</figure>
 <label class="post"><span data-vi="Nội dung bài đăng">Post caption</span><textarea readonly id="caption" autocomplete="off" spellcheck="false"></textarea></label>
 <div class="tools"><button id="copy" data-vi="Chép bài đăng">Copy caption</button><button id="save" data-vi="Tải phụ đề .srt">Download .srt</button></div>
 <p id="status" role="status"></p>
