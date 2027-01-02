@@ -254,3 +254,14 @@ test('production links, posters and kitchen briefs stay on the main domain in bo
  ctx.prepareEdition('forward');
  assert.equal(n.publicURL.value,'https://postcards.the-1-dollar-global-experiment.pages.dev/?utm_source=share#plan');
 });
+
+test('public kitchen links keep language and drop referral and private data',()=>{
+ const {n,calls}=simulate('vi');
+ for (const [page,next] of [['/support?lang=vi','/support'],['/support','/support?lang=vi']]) {
+  for(const id of ['fundingNav','fundingLink'])assert.equal(n[id].href,page);
+  for(const id of ['outsideLink','fundingFAQ'])assert.equal(n[id].href,page+'#love-kitchen');
+  n.lang.onclick();
+  assert.equal(n.outsideLink.href,next+'#love-kitchen');
+ }
+ assert.deepEqual(calls,['/api/stats']);
+});
