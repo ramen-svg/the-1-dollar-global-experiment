@@ -81,7 +81,8 @@ test('campaign movie, artwork and download change language together without auto
  const {n,location}=screen();
  for(const lang of ['vi','en','vi']){
   assert.equal(n.shortFilm.src,'/one-plate-'+lang+'.mp4');
-  assert.equal(n.shortDownload.href,n.shortFilm.src);
+  assert.equal(n.shortDownload.href,'/films'+n.shortFilm.src);
+  assert(readFileSync(new URL('../..'+n.shortDownload.href,import.meta.url)).length>1000000);
   assert.equal(n.shortFilm.poster,'/one-plate-'+lang+'.jpg');
   assert.equal(readFileSync(new URL('../../'+n.shortFilm.src.slice(1),import.meta.url)).toString('ascii',4,8),'ftyp');
   location.hash='#screen';

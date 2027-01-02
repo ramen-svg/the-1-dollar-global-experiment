@@ -101,7 +101,7 @@ test("participation rejects a cross-origin request", async () => {
     request: request("https://project.example/api/participate", {
       method: "POST",
       origin: "https://attacker.example",
-      body: { turnstileToken: "test" },
+      body: { consent: true, turnstileToken: "test" },
     }),
     env: envWith(),
   });
@@ -117,7 +117,7 @@ test("participation rejects missing Turnstile token", async () => {
       request: request("https://project.example/api/participate", {
         method: "POST",
         origin: "https://project.example",
-        body: { website: "" },
+        body: { consent: true, website: "" },
       }),
       env,
     });
@@ -136,7 +136,7 @@ test("successful participation creates one registration and a signed browser coo
       request: request("https://project.example/api/participate", {
         method: "POST",
         origin: "https://project.example",
-        body: { turnstileToken: "XXXX.DUMMY.TOKEN.XXXX", referralCode: "INVALID", source: "share", website: "" },
+        body: { consent: true, turnstileToken: "XXXX.DUMMY.TOKEN.XXXX", referralCode: "INVALID", source: "share", website: "" },
       }),
       env,
     });
@@ -166,7 +166,7 @@ test("the same signed browser cookie cannot create a second registration", async
       request: request("https://project.example/api/participate", {
         method: "POST",
         origin: "https://project.example",
-        body: { turnstileToken: "XXXX.DUMMY.TOKEN.XXXX", website: "" },
+        body: { consent: true, turnstileToken: "XXXX.DUMMY.TOKEN.XXXX", website: "" },
       }),
       env,
     });
@@ -176,7 +176,7 @@ test("the same signed browser cookie cannot create a second registration", async
         method: "POST",
         origin: "https://project.example",
         cookie,
-        body: { turnstileToken: "XXXX.DUMMY.TOKEN.XXXX", website: "" },
+        body: { consent: true, turnstileToken: "XXXX.DUMMY.TOKEN.XXXX", website: "" },
       }),
       env,
     });
@@ -195,9 +195,24 @@ test("participation fails closed if secrets are missing", async () => {
     request: request("https://project.example/api/participate", {
       method: "POST",
       origin: "https://project.example",
-      body: { turnstileToken: "test" },
+      body: { consent: true, turnstileToken: "test" },
     }),
     env: { DB: new FakeDB() },
   });
   assert.equal(response.status, 503);
+});
+
+test("missing, false and non-boolean consent do not start verification, set cookies or write to D1", async t => {
+  const env = envWith();
+  const external = t.mock.method(globalThis, "fetch", () => { throw Error("unexpected"); });
+  for (const consent of [undefined, false, 1, "true", null]) {
+    const response = await participate({request:request("https://project.example/api/participate", {
+      method:"POST", origin:"https://project.example", body:{consent, turnstileToken:"test"},
+    }), env});
+    assert.equal(response.status,400);
+    assert.equal((await response.json()).code, "consent_required");
+    assert.equal(response.headers.has("Set-Cookie"),false);
+  }
+  assert.equal(external.mock.callCount(),0);
+  assert.equal(env.DB.participants.length,0);
 });

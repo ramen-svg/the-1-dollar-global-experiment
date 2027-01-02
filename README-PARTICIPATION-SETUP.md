@@ -1,6 +1,6 @@
 # THE $1 — Free participation system
 
-This patch adds a Cloudflare Pages Functions API and D1 schema for free participation. It does not add payment processing, fundraising, or investment functionality.
+The Cloudflare Pages Functions API and D1 schema handle free participation. Only a same-origin submission with explicit consent and a verified Turnstile response can register a browser.
 
 ## What is recorded
 
@@ -43,14 +43,14 @@ Run commands from the repository root.
 6. In another PowerShell window, run all tests:
 
    ```powershell
-   node --test .\.github\local-outreach\outreach_app.test.mjs .\functions\tests\participation.test.mjs
+   npm test
    ```
 
 The exact local D1 database name is configured in `wrangler.toml` and bound as `DB`.
 
 ## Production prerequisites
 
-The GitHub Pages site cannot execute Cloudflare Pages Functions. To make the API public, create a Cloudflare Pages project connected to this GitHub repository and use the repository root (`.`) as the build output directory. Keep the existing GitHub Pages site as a fallback until Cloudflare Pages is tested.
+The Cloudflare Pages project deploys from main. Keep the production D1 database separate from preview.
 
 In Cloudflare Pages > Settings > Bindings, add a D1 database binding with variable name `DB`, then redeploy. Apply the SQL migration to that remote database using Wrangler after creating it in your Cloudflare account.
 
@@ -68,5 +68,13 @@ Only enable registration after the D1 binding, production Turnstile widget, and 
 
 - This is an early participation counter, not identity verification, an anti-fraud guarantee, or a fundraising system.
 - It uses Turnstile plus a signed browser cookie and same-origin checks. Sophisticated automated abuse may still occur; monitor results and add platform rate limiting before scaling.
-- No payment fields, checkout integration, donations, investor balances, or financial promises are implemented.
+- The public campaign does not accept funds. The existing sandbox is limited to the postcards preview hostname.
 - Outreach CRM data remains separate in `.github/local-outreach/` and is not exposed through public APIs.
+
+## Direct contributions
+
+The public /support page shows the approval status in English and Vietnamese. /api/support returns only the public summary and never uses a donor cookie. It only permits a redirect on the production hostname with a current, reviewed campaign record. No URL, amount or recipient supplied by a visitor can select the destination.
+
+Before publishing a recipient, verify permission to name them, an official campaign-specific link, attribution to the 100 meals, actual currency, any minimum and fees, and the reporting agreement. Keep the confirmation private. Enter only public details in approvedCampaign in functions/_lib/funding.js. Use approved=true, a new revision ID for each change, UTC starts and expires in milliseconds, exact host and HTTPS url, recipient, three-letter currency and the eight disclosure fields in both en and vi. Test fixtures are fictional. Never deploy them. Review and update all closed-status copy and dated media in the same release, and update the closed-release test for the new state.
+
+To pause, set PAUSE_DIRECT_SUPPORT to 1 on the production deployment and redeploy, or publish a null record. Remove the variable entirely before reopening. Check /api/support and an old handoff URL after the change. A link click is never proof of payment. Reconcile gifts and meals with the recipient using aggregate records only.

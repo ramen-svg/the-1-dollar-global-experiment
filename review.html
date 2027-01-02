@@ -4,7 +4,7 @@
 <style>*{box-sizing:border-box}body{font:15px/1.5 Arial,sans-serif;background:#e7e8e2;color:#14372d;margin:0}header{display:flex;justify-content:center;align-items:center;gap:14px;padding:12px;flex-wrap:wrap}select,a{background:white;color:inherit;border:1px solid #16423255;border-radius:5px;padding:9px 12px;font:inherit;text-decoration:none}main{max-width:100%;overflow:auto;padding:2px 0 22px}iframe{display:block;width:390px;height:844px;max-width:none;margin:auto;border:0;box-shadow:0 3px 18px #142c201a;background:white}output{font-size:14px}@media(max-width:500px){header{gap:5px}select,a{padding:7px;font-size:13px}}</style>
 </head>
 <body><header><b>Kiểm tra giao diện</b>
-<select id="page" aria-label="Trang"><option value="">Chiến dịch</option><option value="give">Đồng hành miễn phí</option><option value="donate-lab">Donate Sandbox</option><option value="checkout">PayPal Checkout</option></select>
+<select id="page" aria-label="Trang"><option value="">Chiến dịch</option><option value="support">Đóng góp</option><option value="creators">Video</option><option value="give">Đồng hành miễn phí</option><option value="donate-lab">Donate Sandbox</option><option value="checkout">PayPal Checkout</option></select>
 <select id="size" aria-label="Kích thước"><option>320 × 640</option><option>375 × 812</option><option selected>390 × 844</option><option>430 × 932</option><option>768 × 1024</option><option>1024 × 768</option><option>1280 × 800</option></select>
 <select id="language" aria-label="Ngôn ngữ"><option value="vi">Tiếng Việt</option><option value="en">English</option></select>
 <a id="view" href="/?lang=vi">Mở riêng ↗</a><output aria-live="polite" id="report"></output>
@@ -38,7 +38,7 @@ frame.onload=()=>{
 };
 el('page').onchange=show;
 const initial=new URLSearchParams(location.search);
-if(['give','checkout','donate-lab'].includes(initial.get('page')))el('page').value=initial.get('page');
+if(['give','support','creators','checkout','donate-lab'].includes(initial.get('page')))el('page').value=initial.get('page');
 if(initial.get('lang')==='en')el('language').value='en';
 el('size').onchange=resize;
 el('language').onchange=show;

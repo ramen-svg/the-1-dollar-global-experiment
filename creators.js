@@ -74,7 +74,8 @@
       film.pause?.();
       film.dataset.lang=lang;
       film.poster=file+'.jpg';
-      film.src=by('shortDownload').href=file+'.mp4';
+      film.src=file+'.mp4';
+      by('shortDownload').href='/films'+file+'.mp4';
     }
     document.documentElement.lang = lang;
     document.title = tr('One dollar, ten stories','Một đô la, mười câu chuyện')+' · The $1 Global Experiment';

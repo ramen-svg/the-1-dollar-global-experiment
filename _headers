@@ -28,3 +28,15 @@
 
 /sandbox.js
   Cache-Control: no-cache, must-revalidate
+
+/support
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: default-src 'self'; font-src 'self' data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'
+
+/support.js
+  Cache-Control: no-cache, must-revalidate
+
+/films/*
+  Content-Disposition: attachment
+  X-Robots-Tag: noindex

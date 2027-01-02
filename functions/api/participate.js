@@ -57,6 +57,10 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ ok: false, code: "invalid_json" }, 400);
   }
 
+  if (payload?.consent !== true) {
+    return jsonResponse({ ok: false, code: "consent_required" }, 400);
+  }
+
   if (typeof payload.website === "string" && payload.website.trim() !== "") {
     return jsonResponse({ ok: false, code: "invalid_submission" }, 400);
   }
