@@ -14,6 +14,7 @@
       by(id).href = url.href;
     }
   }
+  if (['#love-kitchen','#project'].includes(location.hash)) by('language').href += location.hash;
   const labels = {
     recipient:['Recipient','Đơn vị tiếp nhận'],host:['Official domain','Tên miền chính thức'],
     purpose:['Use of funds','Mục đích'],budget:['Budget','Dự toán'],currency:['Currency','Loại tiền'],
@@ -37,9 +38,9 @@
       const data = await response.json();
       if (id !== generation) return;
       if (data.mode === 'closed') {
-        status('Contributions are closed','Chưa mở đóng góp',
-          'We’re waiting for a confirmed recipient. Please don’t send money to a personal account for this project.',
-          'Chúng mình đang chờ đơn vị tiếp nhận xác nhận. Vui lòng không chuyển tiền vào tài khoản cá nhân cho dự án.');
+        status('Giving for the 100 meals is closed','Chưa nhận tiền cho 100 suất',
+          'We’re waiting for a dedicated campaign link. Please don’t send money to a personal account for THE $1.',
+          'Chúng mình đang chờ đơn vị tiếp nhận xác nhận đường dẫn riêng. Vui lòng không chuyển tiền vào tài khoản cá nhân cho THE $1.');
         by('pending').hidden = false;
         return;
       }
@@ -65,9 +66,9 @@
       next.hidden = by('direct').hidden = false;
     } catch {
       if (id !== generation) return;
-      status('Unable to check the recipient','Chưa kiểm tra được nơi nhận',
-        'Please don’t transfer money. Try checking again later.',
-        'Vui lòng chưa chuyển tiền. Bạn có thể kiểm tra lại sau.');
+      status('Unable to check THE $1’s status','Chưa kiểm tra được trạng thái của THE $1',
+        'Please don’t send money for the 100 meals. Try checking again later.',
+        'Vui lòng chưa chuyển tiền cho 100 suất cơm. Bạn có thể kiểm tra lại sau.');
       by('retry').hidden = false;
     }
   }

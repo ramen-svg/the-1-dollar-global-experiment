@@ -52,3 +52,24 @@ test('campaign page includes no third-party money form, cookies or automatic nav
   assert.match(source(file),/\/films\/one-plate-en.mp4/);
  }
 });
+
+test('Give.Asia goes only to the independent kitchen, with a bilingual notice before checkout',()=>{
+ const html=readFileSync(new URL('../../support.html',import.meta.url),'utf8');
+ const publicPage='https://give.asia/campaign/the-love-kitchen-from-food-waste-to-life-changing-meals';
+ const section=html.match(/<section class="outside"[^>]*>([\s\S]*?)<\/section>/)[1];
+ const links=[...section.matchAll(/<a [^>]*href="(https:[^"]+)"[^>]*>/g)];
+ assert.deepEqual(links.filter(([,url])=>new URL(url).hostname==='give.asia').map(([,url])=>url),[publicPage,publicPage+'/donate']);
+ for (const [tag,url] of links) {
+   const target=new URL(url);
+   assert(['https://give.asia','https://help.give.asia'].includes(target.origin));
+   assert(!target.search && !target.hash && !target.username && !target.password);
+   assert.match(tag,/rel="external noopener noreferrer"/);
+ }
+ const before=section.split('id="give-kitchen"')[0];
+ assert.match(before,/Food Bank Việt Nam/);
+ assert.match(before,/chưa được tính vào mục tiêu 100 suất/);
+ assert.match(before,/do not count toward our 100 meals/);
+ assert.match(section,/aria-describedby="separate"/);
+ assert.doesNotMatch(section,/api\/support|id="continue"|id="direct"|id="terms"/);
+ assert.match(html,/<meta name="referrer" content="no-referrer">/);
+});
