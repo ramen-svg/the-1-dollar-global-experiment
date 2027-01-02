@@ -1,0 +1,12 @@
+# Local Pages Functions development configuration.
+# This file intentionally omits pages_build_output_dir, so it is for local
+# development only. Configure production D1 bindings and secrets in the
+# Cloudflare Pages dashboard, then redeploy.
+name = "the1-global-experiment"
+compatibility_date = "2026-12-16"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "the1-global-experiment-local"
+database_id = "00000000-0000-0000-0000-000000000001"
+migrations_dir = "database/migrations"

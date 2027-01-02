@@ -1,0 +1,42 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/give
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+  Content-Security-Policy: frame-ancestors 'self'
+
+/donate-lab
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+  Content-Security-Policy: frame-ancestors 'self'
+
+/checkout
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+  Content-Security-Policy: frame-ancestors 'self'
+
+/review
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+  Content-Security-Policy: frame-ancestors 'none'
+
+/giving.js
+  Cache-Control: no-cache, must-revalidate
+
+/sandbox.js
+  Cache-Control: no-cache, must-revalidate
+
+/support
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: default-src 'self'; font-src 'self' data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'; object-src 'none'
+
+/support.js
+  Cache-Control: no-cache, must-revalidate
+
+/films/*
+  Content-Disposition: attachment
+  X-Robots-Tag: noindex

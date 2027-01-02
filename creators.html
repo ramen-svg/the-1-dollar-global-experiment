@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="What does a dollar buy near you? Tell a local food story in 15 seconds. Make a caption and subtitles in English or Vietnamese. Free to join.">
+<meta property="og:image" content="https://the-1-dollar-global-experiment.pages.dev/press/cover.jpg">
+<meta property="og:title" content="One dollar, ten stories · The $1 Global Experiment">
+<meta property="og:description" content="One dish, its real price and a question for another city. We’re planning 100 meals in Vietnam. No donations are being collected.">
+<title>One dollar, ten stories · The $1 Global Experiment</title>
+<link rel="icon" href="/press/mark.svg">
+<link rel="stylesheet" href="/brand.css">
+<style>
+:root{--ink:#173c32;--paper:#faf8f1;--line:#ccd4ca;--rust:#934323;--muted:#455f56;--gold:#ffce84}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 DM,Arial,sans-serif}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit;text-underline-offset:4px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--rust);outline-offset:4px}
+.wrap{width:min(89%,1190px);margin:auto}
+header,footer,.brand,.top,.tools,.meta{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header,footer{padding:21px 0;font-size:14px}header{border-bottom:1px solid var(--line)}footer{border-top:1px solid var(--line);flex-wrap:wrap}
+.brand{text-decoration:none;gap:11px;font:26px/1 Editorial,Georgia,serif}
+.brand small,.tag,.meta{font:700 11px/1.4 DM,Arial,sans-serif;text-transform:uppercase;letter-spacing:.14em}
+.brand small{display:block;font-size:9px;margin-top:4px}
+button{background:transparent;border:0;padding:0;font-weight:700}
+#language{padding:10px 0;text-decoration:underline;text-underline-offset:5px}
+main{padding:clamp(26px,4vw,56px) 0 42px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(26px,6vw,80px)}
+h1,h2,p,figure{margin:0}
+h1,h2{font:400 clamp(44px,5.3vw,77px)/1.05 Editorial,Georgia,serif;letter-spacing:-.042em;text-wrap:balance}
+h1{margin:15px 0 18px}em,.tag{color:var(--rust)}.lead{max-width:51ch;font-size:clamp(16px,1.28vw,19px)}
+h2{font-size:clamp(30px,3vw,42px);margin:0 0 13px}
+.picture{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(268px,24vw,360px);padding:23px 25px;background:var(--ink);overflow:hidden;border-radius:4px;color:white}
+.picture img,.picture:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.picture:after{content:"";z-index:-1;background:linear-gradient(#061b15ac,transparent 32%,#081d1775 55%,#061b15f7)}
+figure{margin:25px 0 16px}.meta{color:#fff;font-size:10px}.meta b{color:var(--gold)}
+#cue{display:block;font:400 clamp(23px,2.2vw,31px)/1.24 Editorial,Georgia,serif;letter-spacing:-.015em;text-wrap:balance;overflow-wrap:anywhere;white-space:pre-line}
+#play{display:flex;align-items:center;gap:12px;margin-top:19px;font-size:14px;color:white;text-align:left;width:100%}#play:focus-visible{outline-color:var(--gold)}
+#playIcon{display:grid;place-items:center;background:var(--gold);color:var(--ink);border-radius:50%;width:34px;height:34px;flex:none;font-size:12px}
+.rail{height:3px;background:#ffffff5c;flex:1}#bar{display:block;height:100%;background:var(--gold);width:0}
+#clock{letter-spacing:.04em;font-variant-numeric:tabular-nums;font-size:12px}figcaption,.note{color:var(--muted);font-size:13px;margin-top:9px}
+.steps{padding:0;list-style:none;margin:12px 0 0}
+.steps li{display:grid;grid-template-columns:78px 1fr;gap:12px;border-top:1px solid var(--line);font-size:14px;padding:10px 0}
+.steps b{color:var(--rust);font-variant-numeric:tabular-nums}
+.panel{background:white;border:1px solid var(--line);border-top:4px solid var(--ink);padding:clamp(22px,3vw,38px);align-self:start}
+.top{margin-bottom:18px}.top button{font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:17px}
+.fields label,.post{min-width:0;display:grid;gap:6px;font-size:14px;font-weight:700}.fields label:first-child{grid-column:1/-1}
+input,textarea{border:1px solid #82938a;background:#fff;border-radius:3px;padding:11px 12px;min-width:0;width:100%;font-size:16px;font-weight:400}
+input::placeholder{color:#64736d}
+.post{margin-top:18px;padding-top:17px;border-top:1px solid var(--line)}
+textarea{resize:vertical;display:block;line-height:1.5;font-size:15px;height:178px;color:#233f35;background:var(--paper);border:0;border-left:3px solid #c57842;overflow-wrap:anywhere;white-space:pre-wrap}
+.tools{margin-top:15px;gap:10px;flex-wrap:wrap}
+.tools button{padding:12px 11px;flex:1 1 155px;border:1px solid var(--ink);font-size:14px;border-radius:3px;min-height:48px}
+#copy{background:var(--ink);color:white}.tools button:hover{box-shadow:inset 0 0 0 2px #b57b47}
+#status{color:var(--rust);font-size:14px;margin-top:10px;min-height:1.45em}
+#notice{font-size:14px;color:var(--muted);line-height:1.5}
+[hidden]{display:none!important}
+@media(max-width:850px){main{grid-template-columns:1fr;gap:16px}.wrap{width:min(90%,610px)}.brand{font-size:21px}.brand small{font-size:7px}header{padding:14px 0}.brand img{width:38px}.picture{padding:18px;min-height:245px}h1{font-size:clamp(38px,9vw,54px)}.panel{padding:20px}.meta{font-size:9px}.tools button{flex-basis:125px}.fields{gap:11px}.steps li{font-size:13px;grid-template-columns:68px auto}.top{flex-wrap:wrap}textarea{height:209px}}
+@media(max-width:380px){.fields{grid-template-columns:1fr}.tools button{flex-basis:100%}.meta{letter-spacing:.08em}}
+
+#screen{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(15px,1.8vw,25px);border-top:1px solid var(--line);padding-top:24px;scroll-margin-top:16px}
+#screen video{background:var(--ink);width:100%;height:auto;aspect-ratio:9/16;display:block;object-fit:contain}
+#screen h2{font-size:clamp(29px,2.8vw,39px);margin:11px 0}
+#screen figcaption{font-size:15px;color:var(--ink);margin:0}
+#screen a{display:inline-block;margin-top:15px;font-weight:700}
+#edit figure{margin:18px 0 0}
+.roll+ol{margin-top:25px}
+.roll{font-size:14px;line-height:1.5;margin:12px 0}.roll summary{cursor:pointer;text-decoration:underline;text-underline-offset:4px}.roll p,.roll ul{margin:12px 0}.roll ul{padding-left:18px}.roll li{margin-bottom:6px}
+@media(max-width:520px){#screen{grid-template-columns:1fr}#screen video{width:min(100%,35vh);margin:auto}#screen figcaption{text-align:center}#screen h2{margin:7px 0}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<a id="home" class="brand" href="/"><img src="/press/mark.svg" width="45" height="40" alt=""><span>One Dollar<small>Global Experiment</small></span></a>
+<button id="language" lang="vi" hidden>Tiếng Việt</button>
+</header>
+<main class="wrap">
+<section>
+<p class="tag" data-vi="Lời mời cho 10 nhà sáng tạo">An invitation to ten creators</p>
+<h1><span data-vi="Một đô la,">One dollar,</span><br><em data-vi="bạn ăn gì?">what’s for lunch?</em></h1>
+<p class="lead" data-vi="Quay một món ăn ở chỗ bạn. Nói giá thật, dù một đô chỉ đủ mua nửa phần. Rồi mời một người bạn ở nơi khác kể tiếp.">Film a dish near you. Tell us the real price, even if a dollar only buys half a portion. Ask a friend somewhere else to go next.</p>
+<figure id="screen">
+<video id="shortFilm" controls playsinline preload="none" poster="/one-plate-en.jpg" width="540" height="960" aria-labelledby="shortTitle" src="/one-plate-en.mp4"></video>
+<figcaption><span class="tag" data-vi="Phim ngắn · 15 giây">Short film · 15 s</span>
+<h2 id="shortTitle" data-vi="Thêm một suất cơm">One extra plate</h2>
+<p data-vi="Mời một bếp ở Việt Nam cùng nấu thử 10 suất đầu tiên.">Invite a kitchen in Vietnam to help cook the first ten lunches.</p>
+<p class="note" data-vi="Lời và phụ đề tiếng Việt">English audio and captions</p>
+<a href="/films/one-plate-en.mp4" download id="shortDownload" data-vi="Tải bản Full HD ↓">Download Full HD ↓</a></figcaption>
+</figure>
+<details class="roll"><summary data-vi="Lời phim và nguồn ảnh">Transcript and photo credits</summary>
+<p data-vi="Nấu thêm một suất, bạn sẽ mời ai? Ở Việt Nam, tụi mình muốn nấu 100 phần cơm trưa miễn phí. Mình thử 10 phần trước nha. Bạn có quen bếp nào không? Gửi cho họ xem clip này nha! Dự án chưa nhận tiền.">Who would you cook an extra plate for? Here in Vietnam, our goal is a hundred free lunches. We’d like to start with ten. Know a kitchen that could help? Send them this video. We’re not collecting money.</p>
+<p data-vi="Giọng đọc tiếng Việt tổng hợp. Ảnh món ăn, nồi cơm và sổ tay do AI tạo. Ảnh tư liệu đã cắt theo khung dọc. Những người trong ảnh không đại diện cho người nhận cơm hay đối tác của dự án.">Synthetic English narration. AI illustrations of the meal, rice pot and notebook. Archive photographs cropped for portrait video. People pictured are not presented as recipients or partners.</p>
+<ul><li><a href="https://commons.wikimedia.org/wiki/File:Rice_terraces_in_Sa_Pa_11.jpg" target="_blank" rel="noopener noreferrer">© Christophe95 ↗</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Street_vendors_in_old_quarter,_Hanoi,_Vietnam.jpg" target="_blank" rel="noopener noreferrer">© yeowatzup ↗</a> · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="license noopener noreferrer">CC BY 2.0</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%93ng_V%C4%83n,_Vietnam_-_2.jpg" target="_blank" rel="noopener noreferrer">© Benjamin Smith ↗</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 4.0</a></li>
+<li><a href="https://commons.wikimedia.org/wiki/File:Paddy_field_in_Vietnam_with_farmer.jpg" target="_blank" rel="noopener noreferrer">© Dennis G. Jarvis ↗</a> · <a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="license noopener noreferrer">CC BY-SA 2.0</a></li></ul>
+<span data-vi="Bản cắt của các ảnh tư liệu">Adapted photos</span> · <a rel="license noreferrer" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+</details>
+<ol class="steps">
+<li><b>00–04 s</b><span data-vi="Quay dọc, cận cảnh món ăn. Hỏi một đô mua được gì.">Start close on the dish. Ask what a dollar buys.</span></li>
+<li><b>04–10 s</b><span data-vi="Nói tên món, nơi bán và giá bằng tiền địa phương.">Name the dish, your city and the price in local currency.</span></li>
+<li><b>10–15 s</b><span data-vi="Hỏi một người bạn ở nơi khác. Chờ họ đồng ý trước khi gắn thẻ.">Pass the question to a friend. Ask before tagging them.</span></li>
+</ol>
+</section>
+<section class="panel">
+<div class="top"><p class="tag" data-vi="Kịch bản · 15 giây">15-second script</p><button id="sample" hidden data-vi="Dùng ví dụ">Try example</button></div>
+<h2 data-vi="Món của bạn">Your dish</h2>
+<p id="notice" data-vi="Mục tiêu của dự án là 100 bữa ăn tại Việt Nam. Hiện chỉ mời bạn kể chuyện, chưa nhận tiền. Chỉ quay người đã đồng ý xuất hiện.">Our goal is 100 meals in Vietnam. For now we’re collecting stories. Donations are closed. Film people only with their permission.</p>
+<noscript><p>Use the three shots above or <a href="/#share">make a postcard</a>. Enable JavaScript for custom subtitles.</p></noscript>
+<div id="edit" hidden>
+<div class="fields">
+<label><span data-vi="Tên món">Dish</span><input id="dish" maxlength="29" placeholder="Bánh mì" autocomplete="off" spellcheck="false"></label>
+<label><span data-vi="Thành phố">City</span><input id="city" maxlength="23" placeholder="Hội An" autocomplete="off" spellcheck="false"></label>
+<label><span data-vi="Giá kèm đơn vị tiền">Local price &amp; currency</span><input id="price" maxlength="17" placeholder="25.000 ₫" autocomplete="off" spellcheck="false"></label>
+</div>
+<p class="note" data-vi="Bạn tự điền giá đã thấy. Nội dung chỉ được xử lý trên thiết bị này.">Use a price you’ve seen. Everything you type stays on this device.</p>
+<figure>
+<div class="picture">
+<img id="previewImage" src="/field-notes.webp" alt="">
+<div class="meta"><span data-vi="Phụ đề của bạn">Your subtitles</span><b id="scene">01 / 03</b></div>
+<div><span id="cue">What can you eat for a dollar where you live?</span>
+<button id="play" hidden><span id="playIcon" aria-hidden="true">▶</span><span id="playLabel">Play</span><span class="rail" aria-hidden="true"><span id="bar"></span></span><span id="clock" aria-hidden="true">00 / 15 s</span></button>
+</div></div>
+<figcaption data-vi="Ảnh minh họa bằng AI và ảnh tư liệu. Phụ đề thay đổi khi bạn chỉnh món ăn, giá và địa điểm.">AI illustrations and archive photography. Edit the dish, price and location to change these captions.</figcaption>
+</figure>
+<label class="post"><span data-vi="Nội dung bài đăng">Post caption</span><textarea readonly id="caption" autocomplete="off" spellcheck="false"></textarea></label>
+<div class="tools"><button id="copy" data-vi="Chép bài đăng">Copy caption</button><button id="save" data-vi="Tải phụ đề .srt">Download .srt</button></div>
+<p id="status" role="status"></p>
+<p class="note" data-vi="Tệp .srt có 3 câu phụ đề. Nhập tệp vào trình dựng video và ghép với cảnh bạn quay. Trang này không tự đăng bài.">Import the three subtitles into your video editor and match them to your own footage. Nothing is posted automatically.</p>
+</div>
+</section>
+</main>
+<footer class="wrap"><a id="plan" href="/#plan" data-vi="← Kế hoạch 100 bữa ăn">← The 100-meal plan</a><a id="card" href="/#share" data-vi="Làm bưu thiếp →">Make a postcard →</a></footer>
+<script src="/creators.js"></script>
+</body></html>
